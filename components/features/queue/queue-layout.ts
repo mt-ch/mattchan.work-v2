@@ -4,6 +4,7 @@ import { tileWidthFor } from "./orientation";
 import type { QueueConfig } from "./config";
 import { curveDepth } from "./depth-curve";
 import type { HoverState } from "./queue-hover";
+import { partShift } from "./queue-part";
 import { rippleOffset } from "./queue-ripple";
 
 /** How far Peel brings a card forward at full strength, in card heights. */
@@ -162,8 +163,8 @@ function trackPoint(config: QueueConfig, along: number) {
 }
 
 /**
- * Applies the hover effect. Peel and Tug change the hovered card only; Ripple
- * also reaches its neighbours. No card's slot on the track ever moves.
+ * Applies the hover effect. Peel and Tug change the hovered card only; Part and
+ * Ripple also reach its neighbours. No card's slot on the track ever moves.
  *
  * @param card - A laid-out card.
  * @param hover - The hovered card's key and effect amount, when there is one.
@@ -181,6 +182,9 @@ function applyHover(
   if (!hover || strength <= 0) return card;
   if (config.hoverEffect === "ripple") {
     return rippleCard(card, hover, config, reduced, strength);
+  }
+  if (config.hoverEffect === "part" && !reduced && hover.key != null) {
+    return partCard(card, hover.key, strength, config);
   }
   if (config.hoverEffect === "off" || card.key !== hover.key) return card;
 
@@ -233,6 +237,31 @@ function rippleCard(
   if (push === 0) return card;
 
   return { ...card, z: card.z + push * card.height * strength };
+}
+
+/**
+ * Slides a card along the track away from the hovered card (Part effect).
+ *
+ * @param card - A laid-out card.
+ * @param hoveredKey - Key of the hovered card.
+ * @param strength - Effect share, 0 to 1.
+ * @param config - Queue config.
+ * @returns The card, moved along the track if it is a neighbour within reach.
+ */
+function partCard(
+  card: QueueCard,
+  hoveredKey: string,
+  strength: number,
+  config: QueueConfig,
+): QueueCard {
+  const delta = Number(card.key) - Number(hoveredKey);
+  const shift = partShift(delta, card.height, strength, config);
+  if (!Number.isFinite(shift) || shift === 0) return card;
+
+  // Moving along the track shifts x and y together
+  const moved = trackPoint(config, shift);
+
+  return { ...card, x: card.x + moved.x, y: card.y + moved.y };
 }
 
 /**

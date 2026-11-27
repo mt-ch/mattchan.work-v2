@@ -1,8 +1,8 @@
 // Local modules
 import type { DepthCurve } from "./depth-curve";
 
-/** Hover effects a card can play: none, Peel (turns to face the camera and comes forward), Ripple (lifts and sends a wave through its neighbours) or Tug (slides out sideways across the track). */
-export const HOVER_EFFECTS = ["off", "peel", "ripple", "tug"] as const;
+/** Hover effects a card can play: none, Peel (turns to face the camera and comes forward), Part (neighbours slide apart along the track), Ripple (lifts and sends a wave through its neighbours) or Tug (slides out sideways across the track). */
+export const HOVER_EFFECTS = ["off", "peel", "part", "ripple", "tug"] as const;
 export type HoverEffect = (typeof HOVER_EFFECTS)[number];
 
 /** Every tunable value of the Queue. The code defaults are the source of truth. */
@@ -71,8 +71,10 @@ export type QueueConfig = {
   hoverStrength: number;
   /** How fast the hover effect eases in and out, per second; higher is quicker. */
   hoverRate: number;
-  /** How many cards either side of the hovered one a Ripple reaches; the wave weakens with distance. */
+  /** How many cards either side of the hovered one Part and Ripple reach; the effect weakens with distance. */
   hoverReach: number;
+  /** How far Part pushes the nearest neighbour at full strength, in card heights; further cards move less. */
+  hoverGap: number;
 };
 
 export const queueConfig: QueueConfig = {
@@ -109,4 +111,5 @@ export const queueConfig: QueueConfig = {
   hoverStrength: 1,
   hoverRate: 8,
   hoverReach: 2,
+  hoverGap: 0.3,
 };
