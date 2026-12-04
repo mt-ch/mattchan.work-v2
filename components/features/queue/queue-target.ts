@@ -98,10 +98,10 @@ function nearestOnTrack(point: Point, drawn: DrawnCard[]): TrackHit | null {
 /**
  * The card the pointer targets, chosen by track geometry and not hit-testing.
  * The pointer is matched to the nearest point of the track as drawn on screen,
- * and counts only within a band around it. Resting positions are used, so the
- * hover effect never moves its own target.
+ * and counts only within a band around it. Resting positions are used: they
+ * follow the track's bend, and the hover effect never moves its own target.
  *
- * @param input.cards - Laid-out cards; only their resting positions are read.
+ * @param input.cards - Laid-out cards; of their x and y, only the resting positions (bend included) are read.
  * @param input.config - Queue config; uses the camera, hoverBand and hoverDeadZone.
  * @param input.viewport - Viewport size in px.
  * @param input.pointer - Pointer position in viewport px, or null when it is away.

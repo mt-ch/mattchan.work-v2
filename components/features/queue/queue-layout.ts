@@ -26,7 +26,7 @@ export type QueueCard = {
   x: number;
   y: number;
   z: number;
-  /** The x and y offset before the hover effect, which targeting reads. */
+  /** The x and y offset on the track, bend included, before the hover effect; targeting reads it. */
   rest: { x: number; y: number };
   rotateY: number;
   /** Skew along the track in degrees, from scroll velocity. */
