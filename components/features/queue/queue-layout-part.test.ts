@@ -58,7 +58,7 @@ describe("layoutQueue part hover", () => {
     expect(card).toEqual(before(target));
   });
 
-  it("moves neighbours away along the track, less with distance", () => {
+  it("moves nearer neighbours more than farther ones by far share", () => {
     const cards = hovered();
     /**
      * How far a neighbour of the hovered card moved from rest.
@@ -74,15 +74,52 @@ describe("layoutQueue part hover", () => {
       return Math.hypot(card.x - start.x, card.y - start.y);
     };
 
+    expect(moved(-1)).toBeGreaterThan(moved(1));
+    expect(moved(1)).toBeCloseTo(moved(-1) * queueConfig.hoverFarShare);
+    expect(moved(-1)).toBeGreaterThan(moved(-2));
     expect(moved(1)).toBeGreaterThan(moved(2));
     expect(moved(2)).toBeGreaterThan(0);
-    expect(moved(-1)).toBeCloseTo(moved(1));
 
     // The card further along the track ends up further from the hovered one
     const next = cards.find((c) => c.key === `${hoveredIndex + 1}`)!;
     const prev = cards.find((c) => c.key === `${hoveredIndex - 1}`)!;
     expect(next.y).toBeLessThan(before(`${hoveredIndex + 1}`).y);
     expect(prev.y).toBeGreaterThan(before(`${hoveredIndex - 1}`).y);
+  });
+
+  it("just clears the hovered card at reveal 1", () => {
+    const cards = hovered();
+    const hoverCard = cards.find((c) => c.key === target)!;
+    const nearer = cards.find((c) => c.key === `${hoveredIndex - 1}`)!;
+    /**
+     * How far two cards' on-screen boxes still overlap; 0 is just clear.
+     *
+     * @param a - One card.
+     * @param b - The other card.
+     * @returns The remaining overlap in px; negative means they have separated.
+     */
+    const leftover = (
+      a: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        rotateY: number;
+      },
+      b: typeof a,
+    ) => {
+      const width = (card: typeof a) =>
+        card.width * Math.abs(Math.cos((card.rotateY * Math.PI) / 180));
+      const overlapX = (width(a) + width(b)) / 2 - Math.abs(a.x - b.x);
+      const overlapY = (a.height + b.height) / 2 - Math.abs(a.y - b.y);
+
+      return Math.min(overlapX, overlapY);
+    };
+
+    expect(
+      leftover(before(target), before(`${hoveredIndex - 1}`)),
+    ).toBeGreaterThan(1);
+    expect(leftover(hoverCard, nearer)).toBeCloseTo(0, 0);
   });
 
   it("leaves cards outside reach unchanged", () => {
@@ -118,28 +155,64 @@ describe("layoutQueue part hover", () => {
 
   it("mirrors under direction -1", () => {
     const mirror = { ...queueConfig, direction: -1 };
-    const key = `${hoveredIndex + 1}`;
-    const plain = hovered().find((c) => c.key === key)!;
     const flipped = layoutQueue({
       ...base,
       config: mirror,
       hover: { at: hoveredIndex, atVelocity: 0, amount: 1 },
-    }).find((c) => c.key === key)!;
+    });
+    const plain = hovered();
+    /**
+     * A hovered card on one side of the gap.
+     *
+     * @param cards - Laid-out cards.
+     * @param offset - Cards along the track from the hovered one.
+     * @returns The card.
+     */
+    const at = (cards: typeof plain, offset: number) =>
+      cards.find((c) => c.key === `${hoveredIndex + offset}`)!;
 
-    expect(flipped.x).toBeCloseTo(-plain.x);
-    expect(flipped.y).toBeCloseTo(plain.y);
+    expect(at(flipped, 1).x).toBeCloseTo(-at(plain, 1).x);
+    expect(at(flipped, 1).y).toBeCloseTo(at(plain, 1).y);
+    expect(at(flipped, -1).x).toBeCloseTo(-at(plain, -1).x);
+    expect(at(flipped, -1).y).toBeCloseTo(at(plain, -1).y);
+
+    const moved = (cards: typeof plain, offset: number) => {
+      const card = at(cards, offset);
+      const start = layoutQueue({ ...base, config: mirror }).find(
+        (c) => c.key === card.key,
+      )!;
+
+      return Math.hypot(card.x - start.x, card.y - start.y);
+    };
+
+    expect(moved(flipped, -1)).toBeGreaterThan(moved(flipped, 1));
+    expect(moved(flipped, 1)).toBeCloseTo(
+      moved(flipped, -1) * queueConfig.hoverFarShare,
+    );
   });
 
   it("slides neighbours along the bent track, not off it", () => {
-    // A gap of one card step puts each neighbour where the next card rests
+    // Equal sides and a one-step reveal put each neighbour where the next card rests
+    const sample = layoutQueue({ ...base, bend: 1 }).find(
+      (c) => c.key === "1",
+    )!;
+    const angle = (queueConfig.angle * Math.PI) / 180;
+    const width =
+      sample.width * Math.abs(Math.cos((sample.rotateY * Math.PI) / 180));
+    const clear = Math.min(
+      width / Math.abs(Math.cos(angle)),
+      sample.height / Math.abs(Math.sin(angle)),
+    );
+    const gap = clear - sample.height * queueConfig.spacing;
     const config = {
       ...queueConfig,
       hoverReach: 1,
-      hoverGap: queueConfig.spacing,
+      hoverFarShare: 1,
+      hoverReveal: (sample.height * queueConfig.spacing) / gap,
     };
     const input = { ...base, config, bend: 1 };
-    const focus = layoutQueue(input).find((c) => c.focus)!;
     const bent = layoutQueue(input);
+    const focus = bent.find((c) => c.focus)!;
     const parted = layoutQueue({
       ...input,
       hover: { at: Number(focus.key), atVelocity: 0, amount: 1 },

@@ -79,8 +79,10 @@ export type QueueConfig = {
   hoverRate: number;
   /** How many cards either side of the hovered one Part reaches; the effect weakens with distance. */
   hoverReach: number;
-  /** How far Part pushes the nearest neighbour at full strength, in card heights; further cards move less. */
-  hoverGap: number;
+  /** Share of the gap that just clears the hovered card's overlap; 1 just clears. */
+  hoverReveal: number;
+  /** How far the farther side parts, as a share of the nearer side. */
+  hoverFarShare: number;
   /** Spring stiffness of the sliding gap. */
   hoverStiffness: number;
   /** Spring damping of the sliding gap; below `2 * sqrt(stiffness)` it overshoots. */
@@ -130,7 +132,8 @@ export const queueConfig: QueueConfig = {
   hoverStrength: 1,
   hoverRate: 8,
   hoverReach: 2,
-  hoverGap: 0.3,
+  hoverReveal: 1,
+  hoverFarShare: 0.5,
   hoverStiffness: 120,
   hoverDamping: 18,
   hoverBand: 0.65,
