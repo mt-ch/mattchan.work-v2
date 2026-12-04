@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { client } from "./client";
 import {
   otherProjectsQuery,
+  playgroundPiecesQuery,
   projectBySlugQuery,
   projectSlugsQuery,
   projectsQuery,
@@ -67,4 +68,19 @@ export async function getOtherProjects(currentId: string) {
   cacheTag(tags.projects);
 
   return client.fetch(otherProjectsQuery, { currentId });
+}
+
+/**
+ * Fetches every published Playground piece whose Project is live. Cached until
+ * the `playground` tag or the `projects` tag (a rename changes tile labels)
+ * is revalidated.
+ *
+ * @returns All Playground pieces with their Project's title and slug.
+ */
+export async function getPlaygroundPieces() {
+  "use cache";
+  cacheLife("max");
+  cacheTag(tags.playground, tags.projects);
+
+  return client.fetch(playgroundPiecesQuery);
 }

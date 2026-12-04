@@ -9,6 +9,8 @@
   --color-ink: var(--ink);
   --color-brand: var(--brand);
   --color-accent: var(--accent);
+  --color-seen-fill: var(--seen-fill);
+  --color-seen-count: var(--seen-count);
 
   /* Semantic */
   --color-background: var(--background);
@@ -22,7 +24,7 @@
 
   /* Typography */
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-jetbrains-mono);
 
   --text-hero: var(--type-hero-size);
   --text-hero--line-height: var(--leading-hero);

@@ -20,16 +20,15 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@blobatar/react": "^2.7.0",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@sanity/client": "^8.11.0",
     "@sanity/image-url": "^2.1.1",
+    "@sanity/orderable-document-list": "^2.0.30",
     "@sanity/vision": "^6.20.0",
     "@tailwindcss/postcss": "^4.3.3",
-    "blobatar": "^2.7.0",
     "groq": "^6.20.0",
     "gsap": "^3.15.0",
     "next": "16.4.3",
@@ -38,13 +37,15 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sanity": "^6.20.0",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "tweakpane": "^4.0.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",
+    "@tweakpane/core": "^2.0.5",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
