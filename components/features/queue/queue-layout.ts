@@ -4,9 +4,7 @@ import { tileWidthFor } from "./orientation";
 import type { QueueConfig } from "./config";
 import { curveDepth } from "./depth-curve";
 import type { HoverState } from "./queue-hover";
-
-/** How far Peel brings a card forward at full strength, in card heights. */
-export const PEEL_LIFT = 0.25;
+import { partShift } from "./queue-part";
 
 /** Brightness added to the hovered card at full strength under reduced motion. */
 export const REDUCED_BRIGHTNESS = 0.2;
@@ -158,14 +156,15 @@ function trackPoint(config: QueueConfig, along: number) {
 }
 
 /**
- * Applies the hover effect to the hovered card only; every other card, and the
- * card's slot on the track, are left as they are.
+ * Applies the Part effect: neighbours within reach slide along the track away
+ * from the hovered card, which stays put. Under reduced motion nothing moves and
+ * the hovered card brightens instead.
  *
  * @param card - A laid-out card.
  * @param hover - The hovered card's key and effect amount, when there is one.
  * @param config - Queue config.
  * @param reduced - When true the effect is a brightness change only.
- * @returns The card, changed if it is the hovered one.
+ * @returns The card, changed if the effect reaches it.
  */
 function applyHover(
   card: QueueCard,
@@ -174,23 +173,45 @@ function applyHover(
   reduced: boolean,
 ): QueueCard {
   const strength = (hover?.amount ?? 0) * config.hoverStrength;
-  if (config.hoverEffect !== "peel" || card.key !== hover?.key) return card;
-  if (strength <= 0) return card;
+  if (hover?.key == null || strength <= 0) return card;
 
   if (reduced) {
+    if (card.key !== hover.key) return card;
+
     return { ...card, brightness: 1 + REDUCED_BRIGHTNESS * strength };
   }
 
-  return {
-    ...card,
-    rotateY: card.rotateY * (1 - strength),
-    z: card.z + PEEL_LIFT * card.height * strength,
-  };
+  return partCard(card, hover.key, strength, config);
+}
+
+/**
+ * Slides a card along the track away from the hovered card.
+ *
+ * @param card - A laid-out card.
+ * @param hoveredKey - Key of the hovered card.
+ * @param strength - Effect share, 0 to 1.
+ * @param config - Queue config.
+ * @returns The card, moved along the track if it is a neighbour within reach.
+ */
+function partCard(
+  card: QueueCard,
+  hoveredKey: string,
+  strength: number,
+  config: QueueConfig,
+): QueueCard {
+  const delta = Number(card.key) - Number(hoveredKey);
+  const shift = partShift(delta, card.height, strength, config);
+  if (!Number.isFinite(shift) || shift === 0) return card;
+
+  // Moving along the track shifts x and y together
+  const offset = trackPoint(config, shift);
+
+  return { ...card, x: card.x + offset.x, y: card.y + offset.y };
 }
 
 /**
  * Orders cards nearest first, ranks them by depth, then applies the hover effect.
- * Ranking comes first so lifting a card never reshuffles the others.
+ * Ranking comes first so the hover effect never reshuffles the cards.
  *
  * @param cards - Laid-out cards, unordered.
  * @param hover - The hovered card's key and effect amount, when there is one.
@@ -220,7 +241,7 @@ function rankAndHover(
  * @param input.position - Scroll position as a fractional card index; the focus card is the nearest integer.
  * @param input.viewport - Viewport size in px.
  * @param input.velocity - Signed scroll speed in cards per second; faster movement skews, rotates and spreads the cards. Defaults to 0.
- * @param input.hover - The card the hover effect is on and how far it has eased in. Only that card changes; its slot on the track does not.
+ * @param input.hover - The hovered card and how far the effect has eased in. Its neighbours part; it keeps its slot.
  * @param input.reduced - When true the hover effect only brightens the hovered card.
  * @returns The visible cards, nearest first. Empty when there are no pieces.
  */
