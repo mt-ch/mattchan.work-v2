@@ -91,6 +91,7 @@ export async function openQueueDebugPanel(
 ): Promise<() => void> {
   const { Pane } = await import("tweakpane");
   const pane = new Pane({ title: "Queue" });
+  Object.assign(config, mergeQueueConfig(queueConfig, null));
   addBindings(pane, config);
 
   pane.on("change", () => {
