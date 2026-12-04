@@ -6,88 +6,10 @@ import { gsap } from "gsap";
 
 // Local modules
 import type { QueueConfig } from "./config";
-import { impulseFor, isPaused } from "./queue-input";
+import { createCore, type Core } from "./queue-core";
+import { isPaused } from "./queue-input";
 import { isStill, stepHover, type HoverState } from "./queue-hover";
-import { measureSpeed, stepQueue, type QueueMotion } from "./queue-step";
-
-/** What input can do to the Queue's motion. */
-export type QueueControls = {
-  /** Moves the position directly, as a drag does, and stops any momentum. */
-  moveBy: (cards: number) => void;
-  /** Sets the momentum, in cards per second, when a drag is let go. */
-  fling: (velocity: number) => void;
-  /** Adds momentum that coasts the given number of cards. */
-  kick: (cards: number) => void;
-  /** Holds the drift while true (pointer down, hover, focus). */
-  hold: (on: boolean) => void;
-  /** Reports the card under the pointer or focus, by key, or null when none. */
-  hover: (key: string | null) => void;
-};
-
-/** Mutable state shared by the ticker and the controls. */
-type Core = {
-  motion: QueueMotion;
-  holds: boolean;
-  speed: number;
-  hovered: string | null;
-  hoverState: HoverState;
-  resumeAt: number;
-  config: QueueConfig;
-  reduced: boolean;
-};
-
-/**
- * Builds the shared state and the controls that push it around.
- *
- * @param config - The initial config.
- * @returns The core and its controls.
- */
-function createCore(config: QueueConfig) {
-  const core: Core = {
-    motion: { position: 0, velocity: 0, drift: 1 },
-    holds: false,
-    speed: 0,
-    hovered: null,
-    hoverState: { key: null, amount: 0 },
-    resumeAt: 0,
-    config,
-    reduced: false,
-  };
-
-  // Restart the resume delay, so the drift waits after any input
-  const touch = () => {
-    core.resumeAt = gsap.ticker.time + core.config.resumeDelay;
-  };
-  const set = (patch: Partial<QueueMotion>) => {
-    core.motion = { ...core.motion, ...patch };
-    touch();
-  };
-
-  const controls: QueueControls = {
-    moveBy: (cards) =>
-      set({ position: core.motion.position + cards, velocity: 0 }),
-    fling: (velocity) => set({ velocity }),
-    kick: (cards) =>
-      set({
-        velocity: core.motion.velocity + impulseFor(cards, core.config),
-      }),
-    hold: (on) => {
-      core.holds = on;
-      if (!on) touch();
-    },
-    hover: (key) => {
-      core.hovered = key;
-    },
-  };
-
-  // Take the latest config and motion preference each render
-  const apply = (next: QueueConfig, reduced: boolean) => {
-    core.config = next;
-    core.reduced = reduced;
-  };
-
-  return { core, controls, apply };
-}
+import { measureSpeed, stepQueue } from "./queue-step";
 
 /**
  * Eases the hover effect one frame: in while a card is hovered and the Queue is still.
@@ -99,7 +21,8 @@ function createCore(config: QueueConfig) {
 function easeHover(core: Core, dt: number): HoverState {
   return stepHover({
     state: core.hoverState,
-    hovered: core.hovered,
+    // Keyboard focus takes priority over the pointer
+    hovered: core.focused ?? core.targeted,
     still: isStill(core.speed),
     rate: core.config.hoverRate,
     dt,
@@ -127,7 +50,7 @@ function createTick(
     core.motion = stepQueue({
       motion: core.motion,
       paused: isPaused({
-        holds: core.holds,
+        holds: core.holds || core.targeted !== null,
         now: time,
         resumeAt: core.resumeAt,
       }),

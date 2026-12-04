@@ -2,19 +2,15 @@
 import type { QueueConfig } from "./config";
 import { createDragTracker } from "./queue-drag";
 import { pxToCards } from "./queue-input";
-import { createCardProbe } from "./queue-probe";
-import type { QueueControls } from "./use-queue-position";
+import type { QueueControls } from "./queue-core";
 
-/** What currently holds the drift. */
-type Holds = { pressed: boolean; hovering: boolean; focused: boolean };
-
-/** The card key under the pointer and the card key with focus, when any. */
-type Keys = { pointer: string | null; focus: string | null };
+/** What input itself holds the drift with. */
+type Holds = { pressed: boolean; focused: boolean };
 
 /**
  * Finds the card an event target sits in.
  *
- * @param target - An event target or probed element.
+ * @param target - An event target.
  * @returns The card link element, or null when the target is not inside one.
  */
 function cardOf(target: EventTarget | Element | null): HTMLElement | null {
@@ -36,12 +32,10 @@ function arrowStep(key: string): number {
 }
 
 /**
- * Creates the wheel, key, hover and focus handlers of the Queue.
+ * Creates the wheel, key, pointer and focus handlers of the Queue.
  *
  * @param controls - What input does to the Queue's motion.
  * @param holds - Hold flags these handlers set; shared with the drag tracker.
- * @param keys - Card keys these handlers set for the hover effect.
- * @param probe - Re-checks the card under a resting pointer.
  * @param sync - Tells the Queue to re-read the flags after they change.
  * @param read - Returns the live config and viewport height.
  * @returns The handlers.
@@ -49,8 +43,6 @@ function arrowStep(key: string): number {
 function createHandlers(
   controls: QueueControls,
   holds: Holds,
-  keys: Keys,
-  probe: ReturnType<typeof createCardProbe>,
   sync: () => void,
   read: () => { config: QueueConfig; height: number },
 ) {
@@ -67,57 +59,25 @@ function createHandlers(
       e.preventDefault();
       controls.kick(step);
     },
-    over(e: PointerEvent) {
-      if (e.pointerType === "touch") return;
-      probe.at(e.clientX, e.clientY);
-      const card = cardOf(e.target);
-      holds.hovering = card !== null;
-      keys.pointer = card?.dataset.cardKey ?? null;
-      sync();
-    },
-    move(e: PointerEvent) {
-      if (e.pointerType !== "touch") probe.at(e.clientX, e.clientY);
+    point(e: PointerEvent) {
+      if (e.pointerType !== "touch") {
+        controls.point({ x: e.clientX, y: e.clientY });
+      }
     },
     leave() {
-      probe.stop();
-      holds.hovering = false;
-      keys.pointer = null;
-      sync();
+      controls.point(null);
     },
     focus(e: FocusEvent) {
+      // Focus that a press causes is not keyboard focus, so it must not outrank the pointer
+      if (e.type === "focusin" && holds.pressed) return;
+
       holds.focused = e.type === "focusin";
-      keys.focus = holds.focused
-        ? (cardOf(e.target)?.dataset.cardKey ?? null)
-        : null;
+      controls.focus(
+        holds.focused ? (cardOf(e.target)?.dataset.cardKey ?? null) : null,
+      );
       sync();
     },
   };
-}
-
-/**
- * Creates the hold flags and card keys, and the probe that keeps the pointer's card current.
- *
- * @param controls - What input does to the Queue's motion.
- * @returns The flags, keys, the `sync` that reports them, and the probe.
- */
-function createHoldState(controls: QueueControls) {
-  // Press, hover and focus each hold the drift; it resumes when all let go
-  const holds: Holds = { pressed: false, hovering: false, focused: false };
-  const keys: Keys = { pointer: null, focus: null };
-  const sync = () => {
-    controls.hold(Object.values(holds).some(Boolean));
-    controls.hover(keys.pointer ?? keys.focus);
-  };
-
-  // Only report a change, so a resting pointer does not keep restarting the resume delay
-  const probe = createCardProbe((key) => {
-    if (key === keys.pointer) return;
-    keys.pointer = key;
-    holds.hovering = key !== null;
-    sync();
-  });
-
-  return { holds, keys, sync, probe };
 }
 
 /**
@@ -133,18 +93,20 @@ export function attachInput(
   controls: QueueControls,
   read: () => { config: QueueConfig; height: number },
 ): () => void {
-  const { holds, keys, sync, probe } = createHoldState(controls);
+  // Press and focus each hold the drift; it resumes when both let go
+  const holds: Holds = { pressed: false, focused: false };
+  const sync = () => controls.hold(holds.pressed || holds.focused);
   const drag = createDragTracker(controls, read, (on) => {
     holds.pressed = on;
     sync();
   });
-  const handlers = createHandlers(controls, holds, keys, probe, sync, read);
+  const handlers = createHandlers(controls, holds, sync, read);
 
   const listeners: [EventTarget, string, EventListener, unknown?][] = [
     [el, "wheel", handlers.wheel as EventListener, { passive: false }],
     [el, "pointerdown", drag.down as EventListener],
-    [el, "pointerover", handlers.over as EventListener],
-    [el, "pointermove", handlers.move as EventListener],
+    [el, "pointerover", handlers.point as EventListener],
+    [el, "pointermove", handlers.point as EventListener],
     [el, "pointerleave", handlers.leave],
     [el, "click", drag.click as EventListener, true],
     [el, "keydown", handlers.key as EventListener],
@@ -159,7 +121,6 @@ export function attachInput(
   }
 
   return () => {
-    probe.stop();
     for (const [t, type, fn, opts] of listeners) {
       t.removeEventListener(type, fn, opts as AddEventListenerOptions);
     }

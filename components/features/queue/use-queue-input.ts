@@ -3,8 +3,9 @@ import { useEffect, useRef, type RefObject } from "react";
 
 // Local modules
 import type { QueueConfig } from "./config";
+import type { QueueCard } from "./queue-layout";
 import { attachInput } from "./queue-handlers";
-import type { QueueControls } from "./use-queue-position";
+import type { QueueControls } from "./queue-core";
 
 /**
  * Wires wheel, mouse and touch drag, hover, focus and arrow keys to the Queue.
@@ -34,4 +35,22 @@ export function useQueueInput(
 
     return attachInput(el, controls, () => latest.current);
   }, [target, controls]);
+}
+
+/**
+ * Re-targets the pointer after every render, which is every frame while the
+ * Queue runs, so cards sliding under a resting pointer are noticed.
+ *
+ * @param controls - What input does to the Queue's motion.
+ * @param cards - The cards now on screen.
+ * @param viewport - Viewport size in px.
+ */
+export function useQueueTargeting(
+  controls: QueueControls,
+  cards: QueueCard[],
+  viewport: { width: number; height: number },
+) {
+  useEffect(() => {
+    controls.target(cards, viewport);
+  });
 }

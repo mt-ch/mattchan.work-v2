@@ -25,6 +25,8 @@ export type QueueCard = {
   x: number;
   y: number;
   z: number;
+  /** The x and y offset before the hover effect, which targeting reads. */
+  rest: { x: number; y: number };
   rotateY: number;
   /** Skew along the track in degrees, from scroll velocity. */
   skew: number;
@@ -156,6 +158,20 @@ function trackPoint(config: QueueConfig, along: number) {
 }
 
 /**
+ * A card's position along the track before the hover effect, kept twice: the
+ * effect moves `x` and `y`, while `rest` stays for targeting.
+ *
+ * @param config - Queue config.
+ * @param along - Distance along the track from the focus point, in px.
+ * @returns The x and y offset in px, and the same as the resting position.
+ */
+function placeOnTrack(config: QueueConfig, along: number) {
+  const rest = trackPoint(config, along);
+
+  return { ...rest, rest };
+}
+
+/**
  * Applies the Part effect: neighbours within reach slide along the track away
  * from the hovered card, which stays put. Under reduced motion nothing moves and
  * the hovered card brightens instead.
@@ -277,7 +293,7 @@ export function layoutQueue(input: {
       pieceIndex,
       width: cardWidth(config, orientation, height),
       height,
-      ...trackPoint(config, offset * step),
+      ...placeOnTrack(config, offset * step),
       z: depthZ(config, offset, height),
       ...tiltFor(config, distance, share),
       scale: Math.max(config.minScale, 1 - distance * config.scaleFalloff),

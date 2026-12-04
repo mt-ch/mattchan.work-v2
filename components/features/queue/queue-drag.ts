@@ -1,7 +1,7 @@
 // Local modules
 import type { QueueConfig } from "./config";
 import { DRAG_THRESHOLD, blendVelocity, pxToCards } from "./queue-input";
-import type { QueueControls } from "./use-queue-position";
+import type { QueueControls } from "./queue-core";
 
 /** Tracks one press-and-drag at a time, deciding drag versus click. */
 export type DragTracker = {
