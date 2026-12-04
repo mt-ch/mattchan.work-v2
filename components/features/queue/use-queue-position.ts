@@ -8,6 +8,8 @@ import { gsap } from "gsap";
 import type { QueueConfig } from "./config";
 import { impulseFor, isPaused } from "./queue-input";
 import { measureSpeed, stepQueue, type QueueMotion } from "./queue-step";
+import { stepBend, type BendState } from "./path-prototype";
+import { createSpeedHistory } from "./wave-prototype";
 
 /** What input can do to the Queue's motion. */
 export type QueueControls = {
@@ -86,17 +88,22 @@ function createCore(config: QueueConfig) {
  * @returns The scroll position as a fractional card index, its speed in cards per second, and the controls input drives it with.
  */
 export function useQueuePosition(config: QueueConfig, reduced: boolean) {
-  const [{ position, speed }, setReading] = useState({
+  const [{ position, speed, bend }, setReading] = useState({
     position: 0,
     speed: 0,
+    bend: 0,
   });
   const [{ core, controls, apply }] = useState(() => createCore(config));
+  const [history] = useState(createSpeedHistory);
 
   useEffect(() => {
     apply(config, reduced);
   });
 
   useEffect(() => {
+    let speed = 0;
+    let bend: BendState = { value: 0, speed: 0 };
+
     // Step the motion by the frame time and publish the new position
     const tick = (time: number, deltaTime: number) => {
       const before = core.motion.position;
@@ -113,20 +120,31 @@ export function useQueuePosition(config: QueueConfig, reduced: boolean) {
       });
 
       // Measure the speed, drift and drags included, for velocity coupling
-      setReading((last) => ({
-        position: core.motion.position,
-        speed: measureSpeed({
-          previous: last.speed,
-          moved: core.motion.position - before,
-          dt: deltaTime / 1000,
-        }),
-      }));
+      speed = measureSpeed({
+        previous: speed,
+        moved: core.motion.position - before,
+        dt: deltaTime / 1000,
+      });
+      history.push(time, speed);
+
+      // PROTOTYPE: bend by the speed the visitor added on top of the drift
+      const direction = core.config.driftDirection < 0 ? -1 : 1;
+      bend = stepBend({
+        state: bend,
+        speed,
+        drift: core.reduced
+          ? 0
+          : direction * core.config.driftSpeed * core.motion.drift,
+        dt: deltaTime / 1000,
+        config: core.config,
+      });
+      setReading({ position: core.motion.position, speed, bend: bend.value });
     };
 
     gsap.ticker.add(tick);
 
     return () => gsap.ticker.remove(tick);
-  }, [core]);
+  }, [core, history]);
 
-  return { position, speed, controls };
+  return { position, speed, bend, controls, speedAgo: history.at };
 }

@@ -61,6 +61,24 @@ export type QueueConfig = {
   resumeDelay: number;
   /** How fast the drift eases back in once resumed, per second; higher is quicker. */
   resumeRate: number;
+  /** PROTOTYPE: strength of the scroll wave (see wave-prototype.ts); 0 is off. */
+  waveAmount: number;
+  /** PROTOTYPE: seconds of lag per card step for the lagged waves. */
+  waveDelay: number;
+  /** PROTOTYPE: how far the curved track turns by the far end at full scroll speed, in degrees (see path-prototype.ts). */
+  pathBend: number;
+  /** PROTOTYPE: scroll speed added on top of the drift that gives about three quarters of the bend, in cards per second; the bend eases toward full above it. */
+  bendFullSpeed: number;
+  /** PROTOTYPE: seconds the bend takes to build as scrolling speeds up. */
+  bendEase: number;
+  /** PROTOTYPE: seconds the bend takes to ease back to the straight line as scrolling slows. */
+  bendRelease: number;
+  /** PROTOTYPE: how far the bend springs past straight when it settles, 0 (none) to 0.9. */
+  bendOvershoot: number;
+  /** PROTOTYPE: for the middle path, how wide the elbow is, as a share of the half-window; small is a sharp kink. */
+  bendWidth: number;
+  /** PROTOTYPE: how much a card rolls to follow the curve, 0 (stays upright) to 1 (fully). */
+  pathRoll: number;
 };
 
 export const queueConfig: QueueConfig = {
@@ -93,4 +111,13 @@ export const queueConfig: QueueConfig = {
   velocitySpread: 0.15,
   resumeDelay: 1.2,
   resumeRate: 2,
+  waveAmount: 1,
+  waveDelay: 0.08,
+  pathBend: 16,
+  bendFullSpeed: 10,
+  bendEase: 2,
+  bendRelease: 0.21,
+  bendOvershoot: 0.68,
+  bendWidth: 0.3,
+  pathRoll: 0,
 };

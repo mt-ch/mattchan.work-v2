@@ -19,11 +19,16 @@ export function resolveConfig(
   if (context.mobile) {
     resolved.perspective = config.mobilePerspective;
     resolved.cardHeight = config.mobileCardHeight;
+    // PROTOTYPE: a softer wave on touch, where heavy lag feels mushy
+    resolved.waveAmount = config.waveAmount * 0.5;
+    resolved.pathBend = config.pathBend * 0.5;
   }
 
   if (context.reduced) {
     resolved.rotateY = config.reducedTilt;
     resolved.rotateFalloff = 0;
+    resolved.waveAmount = 0;
+    resolved.pathBend = 0;
   }
 
   return resolved;

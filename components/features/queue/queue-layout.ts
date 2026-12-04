@@ -3,6 +3,8 @@ import type { Orientation } from "./orientation";
 import { tileWidthFor } from "./orientation";
 import type { QueueConfig } from "./config";
 import { curveDepth } from "./depth-curve";
+import { pathPoint, type PathKind } from "./path-prototype";
+import { waveFor, type WaveKind } from "./wave-prototype";
 
 /** Aspect ratio (width ÷ height) of every Queue card: 4:5 portrait. */
 export const CARD_RATIO = 4 / 5;
@@ -25,6 +27,8 @@ export type QueueCard = {
   skew: number;
   /** Static slope of the card's top and bottom edges in degrees. */
   skewY: number;
+  /** PROTOTYPE: roll in the screen plane to follow a curved track, in degrees. */
+  roll: number;
   scale: number;
   opacity: number;
   /** Cards ahead of this one, nearest first: 0 for the front-most card. */
@@ -132,23 +136,6 @@ function stepFor(config: QueueConfig, height: number, share: number): number {
 }
 
 /**
- * Where a point along the track sits, given the track angle and direction.
- *
- * @param config - Queue config.
- * @param along - Distance along the track from the focus point, in px.
- * @returns The x and y offset in px.
- */
-function trackPoint(config: QueueConfig, along: number) {
-  const angle = (config.angle * Math.PI) / 180;
-  const direction = config.direction < 0 ? -1 : 1;
-
-  return {
-    x: direction * along * Math.cos(angle),
-    y: -along * Math.sin(angle),
-  };
-}
-
-/**
  * Lays out the cards of the Queue: a diagonal fan from far (top-right) to near
  * (bottom-left), cards shrinking and fading with distance from the focus card.
  *
@@ -167,6 +154,12 @@ export function layoutQueue(input: {
   position: number;
   viewport: { width: number; height: number };
   velocity?: number;
+  /** PROTOTYPE: which wave, and the speed a card felt some seconds ago. */
+  wave?: { kind: WaveKind; speedAgo: (seconds: number) => number };
+  /** PROTOTYPE: shape of the track; a straight line when omitted. */
+  path?: PathKind;
+  /** PROTOTYPE: share of pathBend applied now, -1 to 1, from scroll speed. */
+  bend?: number;
 }): QueueCard[] {
   const { count, orientations, config, position, viewport } = input;
   if (count <= 0) return [];
@@ -184,15 +177,36 @@ export function layoutQueue(input: {
     const distance = Math.abs(offset);
     const pieceIndex = wrapIndex(absolute, count);
     const orientation = orientations?.[pieceIndex];
+    const point = pathPoint({
+      kind: input.path ?? "line",
+      config,
+      along: offset * step,
+      reach: config.renderAfter * step,
+      bend: input.bend ?? 0,
+    });
+    const tilt = tiltFor(config, distance, share);
+    const wave = waveFor({
+      kind: input.wave?.kind ?? "none",
+      config,
+      offset,
+      height,
+      share,
+      lagged: couplingShare(
+        input.wave?.speedAgo(distance * config.waveDelay) ?? 0,
+      ),
+    });
 
     cards.push({
       key: `${absolute}`,
       pieceIndex,
       width: cardWidth(config, orientation, height),
       height,
-      ...trackPoint(config, offset * step),
-      z: depthZ(config, offset, height),
-      ...tiltFor(config, distance, share),
+      ...tilt,
+      x: point.x + wave.dx,
+      y: point.y + wave.dy,
+      z: depthZ(config, offset, height) + wave.dz,
+      rotateY: tilt.rotateY + wave.rotate,
+      roll: point.roll * config.pathRoll,
       scale: Math.max(config.minScale, 1 - distance * config.scaleFalloff),
       opacity: Math.max(0, 1 - distance * config.fadeFalloff),
       depthRank: 0,

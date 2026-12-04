@@ -19,6 +19,9 @@ import { resolveConfig } from "./resolve-config";
 import { useQueueConfig } from "./use-queue-config";
 import { useQueueInput } from "./use-queue-input";
 import { useQueuePosition, type QueueControls } from "./use-queue-position";
+import type { PathKind } from "./path-prototype";
+import type { WaveKind } from "./wave-prototype";
+import { useWaveVariant, WaveSwitcher } from "./wave-switcher-prototype";
 
 /** Viewport assumed until the real size is measured on the client. */
 const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
@@ -79,8 +82,14 @@ function layoutPieces(
   position: number,
   velocity: number,
   viewport: { width: number; height: number },
+  wave?: { kind: WaveKind; speedAgo: (seconds: number) => number },
+  path?: PathKind,
+  bend?: number,
 ) {
   return layoutQueue({
+    bend,
+    wave,
+    path,
     count: pieces.length,
     orientations: pieces.map((piece) => piece.orientation),
     config,
@@ -120,7 +129,7 @@ function QueueItem({
         marginTop: -card.height / 2,
         opacity: card.opacity,
         zIndex: 1000 - card.depthRank,
-        transform: `translate3d(${card.x}px, ${card.y}px, ${card.z}px) skewY(${card.skewY}deg) rotateY(${card.rotateY}deg) skewX(${card.skew}deg) scale(${card.scale})`,
+        transform: `translate3d(${card.x}px, ${card.y}px, ${card.z}px) rotateZ(${card.roll}deg) skewY(${card.skewY}deg) rotateY(${card.rotateY}deg) skewX(${card.skew}deg) scale(${card.scale})`,
       }}
     >
       <Image
@@ -213,7 +222,11 @@ export function Queue({
 }) {
   const viewport = useViewport();
   const { config, reduced } = useResolvedConfig();
-  const { position, speed, controls } = useQueuePosition(config, reduced);
+  const { position, speed, bend, controls, speedAgo } = useQueuePosition(
+    config,
+    reduced,
+  );
+  const wave = useWaveVariant();
   const root = useQueueRoot(controls, config, viewport.height);
   const cards = layoutPieces(
     pieces,
@@ -221,6 +234,9 @@ export function Queue({
     position,
     reduced ? 0 : speed,
     viewport,
+    { kind: reduced ? "none" : wave.kind, speedAgo },
+    wave.path,
+    reduced ? 0 : bend,
   );
   const playing = pickQueuePlaying(cards, (i) => Boolean(pieces[i].videoSrc));
 
@@ -237,6 +253,7 @@ export function Queue({
         height={viewport.height}
         playing={playing}
       />
+      <WaveSwitcher path={wave.path} step={wave.step} />
     </div>
   );
 }

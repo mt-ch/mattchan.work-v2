@@ -3,11 +3,10 @@ import { useEffect, useState } from "react";
 
 // Local modules
 import { queueConfig, type QueueConfig } from "./config";
-import { loadQueueOverrides } from "./config-overrides";
 
 /**
- * The Queue's effective config: the code defaults, plus localStorage
- * overrides and a live tuning panel only when `?debug` is in the URL.
+ * The Queue's effective config: the code defaults, plus a live tuning panel
+ * only when `?debug` is in the URL. The panel always opens on the defaults.
  *
  * @returns The config to render with; a new object whenever the panel changes it.
  */
@@ -18,7 +17,7 @@ export function useQueueConfig(): QueueConfig {
     if (!new URLSearchParams(window.location.search).has("debug")) return;
 
     // Edit a private copy in place; publish a fresh copy to re-render
-    const live = loadQueueOverrides();
+    const live = { ...queueConfig };
     const publish = () => setConfig({ ...live });
     publish();
 

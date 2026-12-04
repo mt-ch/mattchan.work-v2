@@ -4,7 +4,6 @@ import type { Pane } from "tweakpane";
 // Local modules
 import { queueConfig, type QueueConfig } from "./config";
 import { DEPTH_CURVES } from "./depth-curve";
-import { OVERRIDES_KEY, mergeQueueConfig } from "./config-overrides";
 
 type Range = { min: number; max: number; step: number };
 
@@ -33,6 +32,15 @@ const RANGES: Partial<Record<keyof QueueConfig, Range>> = {
   velocitySpread: { min: 0, max: 1, step: 0.01 },
   resumeDelay: { min: 0, max: 5, step: 0.1 },
   resumeRate: { min: 0.2, max: 10, step: 0.1 },
+  waveAmount: { min: 0, max: 3, step: 0.05 },
+  waveDelay: { min: 0, max: 0.4, step: 0.005 },
+  pathBend: { min: -120, max: 120, step: 1 },
+  bendFullSpeed: { min: 0.5, max: 20, step: 0.1 },
+  bendEase: { min: 0.05, max: 2, step: 0.01 },
+  bendRelease: { min: 0.05, max: 3, step: 0.01 },
+  bendOvershoot: { min: 0, max: 0.9, step: 0.01 },
+  bendWidth: { min: 0.01, max: 1, step: 0.005 },
+  pathRoll: { min: 0, max: 1, step: 0.01 },
 };
 
 /**
@@ -63,7 +71,7 @@ function addBindings(pane: Pane, config: QueueConfig) {
 
 /**
  * Opens the Tweakpane tuning panel for the Queue, loading the library only
- * when called. Changes apply live and persist to localStorage; the code
+ * when called. Changes apply live and last until reload; the code
  * defaults stay the source of truth.
  *
  * @param config - The live config the panel edits in place.
@@ -78,17 +86,13 @@ export async function openQueueDebugPanel(
   const pane = new Pane({ title: "Queue" });
   addBindings(pane, config);
 
-  pane.on("change", () => {
-    window.localStorage.setItem(OVERRIDES_KEY, JSON.stringify(config));
-    onChange();
-  });
+  pane.on("change", onChange);
 
   pane.addButton({ title: "Copy config" }).on("click", () => {
     void navigator.clipboard.writeText(JSON.stringify(config, null, 2));
   });
   pane.addButton({ title: "Reset" }).on("click", () => {
-    window.localStorage.removeItem(OVERRIDES_KEY);
-    Object.assign(config, mergeQueueConfig(queueConfig, null));
+    Object.assign(config, queueConfig);
     pane.refresh();
     onChange();
   });
