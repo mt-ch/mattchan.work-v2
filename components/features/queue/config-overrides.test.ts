@@ -12,12 +12,16 @@ describe("mergeQueueConfig", () => {
       direction: -1,
       hoverStiffness: 90,
       hoverDamping: 22,
+      hoverReveal: 0.8,
+      hoverFarShare: 0.25,
     });
 
     expect(merged.angle).toBe(40);
     expect(merged.direction).toBe(-1);
     expect(merged.hoverStiffness).toBe(90);
     expect(merged.hoverDamping).toBe(22);
+    expect(merged.hoverReveal).toBe(0.8);
+    expect(merged.hoverFarShare).toBe(0.25);
   });
 
   it("ignores unknown keys and wrong types", () => {

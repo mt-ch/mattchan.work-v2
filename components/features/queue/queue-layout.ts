@@ -207,7 +207,7 @@ function partCard(
   track: Track,
 ): QueueCard {
   const delta = Number(card.key) - at;
-  const shift = partShift(delta, card.height, strength, track.config);
+  const shift = partShift(delta, card, strength, track.config);
   if (!Number.isFinite(shift) || shift === 0) return card;
 
   // Place the card again further along, so it follows the track's bend

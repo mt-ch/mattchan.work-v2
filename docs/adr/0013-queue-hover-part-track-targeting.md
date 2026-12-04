@@ -9,7 +9,7 @@ The card the mouse hovers is **not** the one the browser hit-tests under the poi
 - **Resting positions only.** Part offsets are ignored, so the effect can never move its own target.
 - **Band and dead zone.** The pointer hovers only within `hoverBand` card heights of the track, and hover stays on the current card until the pointer is `hoverDeadZone` cards past halfway to the next.
 - **Every frame.** Targeting runs from the tracked mouse position each frame, so cards sliding under a resting pointer are picked up. The drift pauses while the pointer is inside the band.
-- **Sliding gap.** Hover state is a continuous card index plus an amount. The index springs toward the targeted card (snapping when hover starts from nothing). Each card's push is a smooth function of its signed distance from that index, so the gap slides through a card without a jump.
+- **Sliding gap.** Hover state is a continuous card index plus an amount. The index springs toward the targeted card (snapping when hover starts from nothing). Each card's push is a smooth function of its signed distance from that index, so the gap slides through a card without a jump. The shift is the clear gap × `hoverReveal` × side: 1 for nearer (covering) neighbours and `hoverFarShare` for farther ones, so reveal 1 just clears the hovered card.
 - **Focus and touch.** Keyboard focus takes priority over the pointer. Focus caused by a mouse press is not counted. Touch does not target.
 
 The cost: the hovered card can differ from the element under the pointer, for example in a gap inside the band, where a click opens nothing, or on a parted neighbour, where a click opens that neighbour.
