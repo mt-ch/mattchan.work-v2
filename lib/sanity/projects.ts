@@ -1,6 +1,9 @@
 // React and Next.js
 import { cacheLife, cacheTag } from "next/cache";
 
+// Shared modules
+import { isCiSanityPlaceholder } from "@/sanity/env";
+
 // Local modules
 import { client } from "./client";
 import {
@@ -23,6 +26,8 @@ export async function getProjects() {
   cacheLife("max");
   cacheTag(tags.projects);
 
+  if (isCiSanityPlaceholder) return [];
+
   return client.fetch(projectsQuery);
 }
 
@@ -38,6 +43,8 @@ export async function getProject(slug: string) {
   cacheLife("max");
   cacheTag(tags.projects, tags.project(slug));
 
+  if (isCiSanityPlaceholder) return null;
+
   return client.fetch(projectBySlugQuery, { slug });
 }
 
@@ -51,6 +58,8 @@ export async function getProjectSlugs() {
   "use cache";
   cacheLife("max");
   cacheTag(tags.projects);
+
+  if (isCiSanityPlaceholder) return [];
 
   return client.fetch(projectSlugsQuery);
 }
@@ -67,6 +76,8 @@ export async function getOtherProjects(currentId: string) {
   cacheLife("max");
   cacheTag(tags.projects);
 
+  if (isCiSanityPlaceholder) return [];
+
   return client.fetch(otherProjectsQuery, { currentId });
 }
 
@@ -81,6 +92,8 @@ export async function getPlaygroundPieces() {
   "use cache";
   cacheLife("max");
   cacheTag(tags.playground, tags.projects);
+
+  if (isCiSanityPlaceholder) return [];
 
   return client.fetch(playgroundPiecesQuery);
 }

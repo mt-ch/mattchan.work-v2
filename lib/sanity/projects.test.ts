@@ -10,7 +10,12 @@ vi.mock("next/cache", () => ({
 vi.mock("./client", () => ({ client: { fetch } }));
 
 // Local modules
-import { getOtherProjects, getProject, getProjects } from "./projects";
+import {
+  getOtherProjects,
+  getProject,
+  getProjects,
+  getProjectSlugs,
+} from "./projects";
 
 beforeEach(() => fetch.mockReset());
 
@@ -32,6 +37,14 @@ describe("getProject", () => {
 
     await expect(getProject("pertemps")).resolves.toEqual(detail);
     await expect(getProject("missing")).resolves.toBeNull();
+  });
+});
+
+describe("getProjectSlugs", () => {
+  it("returns every project slug the CMS returns", async () => {
+    fetch.mockResolvedValue(["pertemps", "queue"]);
+
+    await expect(getProjectSlugs()).resolves.toEqual(["pertemps", "queue"]);
   });
 });
 

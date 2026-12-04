@@ -31,6 +31,10 @@ type NextProject = Awaited<ReturnType<typeof getProjects>>[number];
 export async function generateStaticParams() {
   const slugs = await getProjectSlugs();
 
+  // Cache Components requires at least one path so the build can validate
+  // the page. CI has no CMS, so use a dummy slug that 404s at render.
+  if (slugs.length === 0) return [{ slug: "ci" }];
+
   return slugs.map((slug) => ({ slug }));
 }
 
