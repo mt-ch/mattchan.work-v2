@@ -1,10 +1,6 @@
 // Local modules
 import type { DepthCurve } from "./depth-curve";
 
-/** Hover effects a card can play: none, or Peel (turns to face the camera and comes forward). */
-export const HOVER_EFFECTS = ["off", "peel"] as const;
-export type HoverEffect = (typeof HOVER_EFFECTS)[number];
-
 /** Every tunable value of the Queue. The code defaults are the source of truth. */
 export type QueueConfig = {
   /** Cards rendered nearer than the focus card. */
@@ -77,12 +73,14 @@ export type QueueConfig = {
   bendOvershoot: number;
   /** Width of the elbow, as a share of the half-window; small is a sharp kink. */
   bendWidth: number;
-  /** Which effect the hovered or focused card plays. */
-  hoverEffect: HoverEffect;
-  /** How far the effect goes, 0 (none) to 1 (full); Peel turns the card this share of the way to face the camera. */
+  /** How far the hover effect (Part) goes, 0 (none) to 1 (full). */
   hoverStrength: number;
   /** How fast the hover effect eases in and out, per second; higher is quicker. */
   hoverRate: number;
+  /** How many cards either side of the hovered one Part reaches; the effect weakens with distance. */
+  hoverReach: number;
+  /** How far Part pushes the nearest neighbour at full strength, in card heights; further cards move less. */
+  hoverGap: number;
 };
 
 export const queueConfig: QueueConfig = {
@@ -121,7 +119,8 @@ export const queueConfig: QueueConfig = {
   bendRelease: 0.21,
   bendOvershoot: 0.68,
   bendWidth: 0.3,
-  hoverEffect: "peel",
   hoverStrength: 1,
   hoverRate: 8,
+  hoverReach: 2,
+  hoverGap: 0.3,
 };
