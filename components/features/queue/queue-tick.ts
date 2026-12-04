@@ -47,7 +47,7 @@ export function restingCore(config: QueueConfig): Core {
     focused: null,
     pointer: null,
     targeted: null,
-    hoverState: { key: null, amount: 0 },
+    hoverState: { at: null, atVelocity: 0, amount: 0 },
     resumeAt: 0,
     config,
     reduced: false,
@@ -68,6 +68,8 @@ function easeHover(core: Core, dt: number): HoverState {
     hovered: core.focused ?? core.targeted,
     still: isStill(core.speed),
     rate: core.config.hoverRate,
+    stiffness: core.config.hoverStiffness,
+    damping: core.config.hoverDamping,
     dt,
   });
 }
@@ -101,7 +103,7 @@ export type QueueReading = {
   speed: number;
   /** How far the track is bent, -1 to 1. */
   bend: number;
-  /** The hover effect's card and amount. */
+  /** The hover effect's gap centre and amount. */
   hover: HoverState;
 };
 

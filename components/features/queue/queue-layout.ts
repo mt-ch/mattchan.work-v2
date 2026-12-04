@@ -164,11 +164,11 @@ function placeOnTrack(input: Parameters<typeof trackPoint>[0]) {
 
 /**
  * Applies the Part effect: neighbours within reach slide along the track away
- * from the hovered card, which stays put. Under reduced motion nothing moves and
- * the hovered card brightens instead.
+ * from the gap centre, which keeps its slot. Under reduced motion nothing moves
+ * and the card nearest the centre brightens instead.
  *
  * @param card - A laid-out card.
- * @param hover - The hovered card's key and effect amount, when there is one.
+ * @param hover - The gap centre and effect amount, when there is one.
  * @param track - The track the cards sit on.
  * @param reduced - When true the effect is a brightness change only.
  * @returns The card, changed if the effect reaches it.
@@ -180,33 +180,33 @@ function applyHover(
   reduced: boolean,
 ): QueueCard {
   const strength = (hover?.amount ?? 0) * track.config.hoverStrength;
-  if (hover?.key == null || strength <= 0) return card;
+  if (hover?.at == null || strength <= 0) return card;
 
   if (reduced) {
-    if (card.key !== hover.key) return card;
+    if (Number(card.key) !== Math.round(hover.at)) return card;
 
     return { ...card, brightness: 1 + REDUCED_BRIGHTNESS * strength };
   }
 
-  return partCard(card, hover.key, strength, track);
+  return partCard(card, hover.at, strength, track);
 }
 
 /**
- * Slides a card along the track away from the hovered card.
+ * Slides a card along the track away from the gap centre.
  *
  * @param card - A laid-out card.
- * @param hoveredKey - Key of the hovered card.
+ * @param at - Fractional card index the gap is centred on.
  * @param strength - Effect share, 0 to 1.
  * @param track - The track the cards sit on.
  * @returns The card, moved along the track if it is a neighbour within reach.
  */
 function partCard(
   card: QueueCard,
-  hoveredKey: string,
+  at: number,
   strength: number,
   track: Track,
 ): QueueCard {
-  const delta = Number(card.key) - Number(hoveredKey);
+  const delta = Number(card.key) - at;
   const shift = partShift(delta, card.height, strength, track.config);
   if (!Number.isFinite(shift) || shift === 0) return card;
 
@@ -221,7 +221,7 @@ function partCard(
  * Ranking comes first so the hover effect never reshuffles the cards.
  *
  * @param cards - Laid-out cards, unordered.
- * @param hover - The hovered card's key and effect amount, when there is one.
+ * @param hover - The gap centre and effect amount, when there is one.
  * @param track - The track the cards sit on.
  * @param reduced - When true the hover effect is a brightness change only.
  * @returns The cards, nearest first.
@@ -263,8 +263,8 @@ type LayoutInput = {
  * @param input.viewport - Viewport size in px.
  * @param input.velocity - Signed scroll speed in cards per second; faster movement skews, rotates and spreads the cards. Defaults to 0.
  * @param input.bend - How far the track is bent at the focus card, -1 to 1 of pathBend; cards stay evenly spaced along it. Defaults to 0.
- * @param input.hover - The hovered card and how far the effect has eased in. Its neighbours part; it keeps its slot.
- * @param input.reduced - When true the hover effect only brightens the hovered card.
+ * @param input.hover - The gap centre and how far the effect has eased in. Neighbours part; the card at the centre keeps its slot.
+ * @param input.reduced - When true the hover effect only brightens the card nearest the centre.
  * @returns The visible cards, nearest first. Empty when there are no pieces.
  */
 export function layoutQueue(input: LayoutInput): QueueCard[] {

@@ -43,6 +43,8 @@ const RANGES: Partial<Record<keyof QueueConfig, Range>> = {
   hoverRate: { min: 0.5, max: 30, step: 0.5 },
   hoverReach: { min: 0, max: 6, step: 1 },
   hoverGap: { min: 0, max: 1, step: 0.01 },
+  hoverStiffness: { min: 1, max: 400, step: 1 },
+  hoverDamping: { min: 0, max: 40, step: 0.5 },
   hoverBand: { min: 0, max: 2, step: 0.05 },
   hoverDeadZone: { min: 0, max: 0.5, step: 0.01 },
 };

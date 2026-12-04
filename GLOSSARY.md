@@ -40,7 +40,7 @@ One item of the Queue: a Playground piece shown at 4:5 and linking to its Projec
 _Avoid_: Tile, Cell
 
 **Part**:
-The Queue's hover effect: the cards around the hovered card slide along the track away from it, while it keeps its slot. Under reduced motion nothing moves and the hovered card brightens.
+The Queue's hover effect: a gap centred on a continuous position that springs toward the hovered card. Cards around that position slide along the track away from it, while the card at the position keeps its slot. Under reduced motion nothing moves and the card nearest the position brightens.
 _Avoid_: Peel, spread
 
 **Bend**:

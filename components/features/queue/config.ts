@@ -81,6 +81,10 @@ export type QueueConfig = {
   hoverReach: number;
   /** How far Part pushes the nearest neighbour at full strength, in card heights; further cards move less. */
   hoverGap: number;
+  /** Spring stiffness of the sliding gap. */
+  hoverStiffness: number;
+  /** Spring damping of the sliding gap; below `2 * sqrt(stiffness)` it overshoots. */
+  hoverDamping: number;
   /** How far from the track the pointer still hovers, as a share of the card's height on screen. */
   hoverBand: number;
   /** How far past halfway to the next card the pointer goes before hover moves on, in cards. */
@@ -127,6 +131,8 @@ export const queueConfig: QueueConfig = {
   hoverRate: 8,
   hoverReach: 2,
   hoverGap: 0.3,
+  hoverStiffness: 120,
+  hoverDamping: 18,
   hoverBand: 0.65,
   hoverDeadZone: 0.2,
 };
