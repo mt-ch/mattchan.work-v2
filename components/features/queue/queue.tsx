@@ -13,13 +13,15 @@ import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 // Local modules
 import type { Piece } from "./queue-data";
 import type { QueueConfig } from "./config";
+import type { QueueControls } from "./queue-core";
 import { layoutQueue, type QueueCard } from "./queue-layout";
+import { stagePerspective, type Viewport } from "./queue-stage";
 import { pickQueuePlaying } from "./queue-video";
 import { resolveConfig } from "./resolve-config";
 import { useQueueConfig } from "./use-queue-config";
-import { useQueueInput } from "./use-queue-input";
+import { useQueueInput, useQueueTargeting } from "./use-queue-input";
 import type { QueueReading } from "./queue-tick";
-import { useQueuePosition, type QueueControls } from "./use-queue-position";
+import { useQueuePosition } from "./use-queue-position";
 
 /** Viewport assumed until the real size is measured on the client. */
 const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
@@ -156,34 +158,36 @@ function QueueItem({
 }
 
 /**
-/**
- * The perspective layer that holds every card.
+ * The perspective layer that holds every card, and targets the pointer against them.
  *
  * @param props.cards - The laid-out cards.
  * @param props.pieces - Playground pieces the cards show.
  * @param props.config - Queue config.
- * @param props.height - Viewport height in px.
- * @param props.playing - Keys of the cards whose video should play.
+ * @param props.viewport - Viewport size in px.
+ * @param props.controls - What input does to the Queue's motion.
  * @returns The 3D stage with its cards.
  */
 function QueueFan({
   cards,
   pieces,
   config,
-  height,
-  playing,
+  viewport,
+  controls,
 }: {
   cards: QueueCard[];
   pieces: Piece[];
   config: QueueConfig;
-  height: number;
-  playing: Set<string>;
+  viewport: Viewport;
+  controls: QueueControls;
 }) {
+  useQueueTargeting(controls, cards, viewport);
+  const playing = pickQueuePlaying(cards, (i) => Boolean(pieces[i].videoSrc));
+
   return (
     <div
       className="absolute inset-0"
       style={{
-        perspective: `${config.perspective * height * config.cardHeight}px`,
+        perspective: `${stagePerspective(config, viewport.height)}px`,
         perspectiveOrigin: `${config.cameraX * 100}% ${config.cameraY * 100}%`,
         transformStyle: "preserve-3d",
       }}
@@ -233,7 +237,6 @@ export function Queue({
   const { controls, ...reading } = useQueuePosition(config, reduced);
   const root = useQueueRoot(controls, config, viewport.height);
   const cards = layoutPieces(pieces, config, reading, viewport, reduced);
-  const playing = pickQueuePlaying(cards, (i) => Boolean(pieces[i].videoSrc));
 
   return (
     <div
@@ -245,8 +248,8 @@ export function Queue({
         cards={cards}
         pieces={pieces}
         config={config}
-        height={viewport.height}
-        playing={playing}
+        viewport={viewport}
+        controls={controls}
       />
     </div>
   );

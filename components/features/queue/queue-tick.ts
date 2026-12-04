@@ -3,6 +3,7 @@ import type { QueueConfig } from "./config";
 import { stepBend, type BendState } from "./queue-bend";
 import { isPaused } from "./queue-input";
 import { isStill, stepHover, type HoverState } from "./queue-hover";
+import type { Point } from "./queue-stage";
 import {
   driftVelocity,
   measureSpeed,
@@ -18,7 +19,12 @@ export type Core = {
   holds: boolean;
   speed: number;
   bend: BendState;
-  hovered: string | null;
+  /** Key of the card with focus, or null. */
+  focused: string | null;
+  /** Mouse position in viewport px, or null when it is away. */
+  pointer: Point | null;
+  /** Key of the card the pointer targets, or null; a target holds the drift. */
+  targeted: string | null;
   hoverState: HoverState;
   resumeAt: number;
   config: QueueConfig;
@@ -38,7 +44,9 @@ export function restingCore(config: QueueConfig): Core {
     holds: false,
     speed: 0,
     bend: { value: 0, rate: 0 },
-    hovered: null,
+    focused: null,
+    pointer: null,
+    targeted: null,
     hoverState: { key: null, amount: 0 },
     resumeAt: 0,
     config,
@@ -56,7 +64,8 @@ export function restingCore(config: QueueConfig): Core {
 function easeHover(core: Core, dt: number): HoverState {
   return stepHover({
     state: core.hoverState,
-    hovered: core.hovered,
+    // Keyboard focus takes priority over the pointer
+    hovered: core.focused ?? core.targeted,
     still: isStill(core.speed),
     rate: core.config.hoverRate,
     dt,
@@ -112,7 +121,7 @@ export function createTick(
     core.motion = stepQueue({
       motion: core.motion,
       paused: isPaused({
-        holds: core.holds,
+        holds: core.holds || core.targeted !== null,
         now: time,
         resumeAt: core.resumeAt,
       }),

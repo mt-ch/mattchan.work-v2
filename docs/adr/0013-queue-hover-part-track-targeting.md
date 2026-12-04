@@ -1,0 +1,13 @@
+# Queue hover is Part; the hovered card is chosen by track geometry, not hit-testing
+
+Part (see `GLOSSARY.md`) is the Queue's only hover effect. It won the comparison with Peel, Ripple and Tug, which are removed.
+
+The card the mouse hovers is **not** the one the browser hit-tests under the pointer. Queue cards overlap heavily and shrink with distance, so far cards show only slivers, and Part moves the neighbours. With hit-testing, moving onto a parted neighbour hovered it, which slid it back out from under the pointer, and hover flickered.
+
+- **Targeting is a pure function.** `targetCard` projects each card's resting centre through the stage's perspective and matches the pointer to the nearest point on the line through those centres.
+- **Resting positions only.** Part offsets are ignored, so the effect can never move its own target.
+- **Band and dead zone.** The pointer hovers only within `hoverBand` card heights of the track, and hover stays on the current card until the pointer is `hoverDeadZone` cards past halfway to the next.
+- **Every frame.** Targeting runs from the tracked mouse position each frame, so cards sliding under a resting pointer are picked up. The drift pauses while the pointer is inside the band.
+- **Focus and touch.** Keyboard focus takes priority over the pointer. Focus caused by a mouse press is not counted. Touch does not target.
+
+The cost: the hovered card can differ from the element under the pointer, for example in a gap inside the band, where a click opens nothing, or on a parted neighbour, where a click opens that neighbour.

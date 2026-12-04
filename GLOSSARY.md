@@ -39,6 +39,10 @@ _Avoid_: Tile (a Queue item is a card), carousel, stream
 One item of the Queue: a Playground piece shown at 4:5 and linking to its Project. The card at the focus point is the focus card.
 _Avoid_: Tile, Cell
 
+**Part**:
+The Queue's hover effect: the cards around the hovered card slide along the track away from it, while it keeps its slot. Under reduced motion nothing moves and the hovered card brightens.
+_Avoid_: Peel, spread
+
 **Bend**:
 The elbow the Queue's track takes at the focus card while the visitor scrolls; straight while it drifts.
 _Avoid_: Wave, curve
