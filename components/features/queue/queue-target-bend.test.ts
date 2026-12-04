@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 // Local modules
 import { queueConfig, type QueueConfig } from "./config";
 import { layoutQueue, type QueueCard } from "./queue-layout";
-import type { Point } from "./queue-stage";
+import { stagePerspective, type Point } from "./queue-stage";
 import { targetCard } from "./queue-target";
 
 const viewport = { width: 1280, height: 800 };
@@ -91,10 +91,9 @@ describe("targetCard on a bent track", () => {
   });
 
   it("picks far-arm cards under the stage's perspective and depth", () => {
-    // With depth, only the drawn position finds the card, so project it by hand
+    // Project each card to where it is drawn; the default camera is the viewport centre
     const cards = lay(1, queueConfig);
-    const perspective =
-      queueConfig.perspective * viewport.height * queueConfig.cardHeight;
+    const perspective = stagePerspective(queueConfig, viewport.height);
 
     for (const key of ["4", "7"]) {
       const card = cards.find((c) => c.key === key)!;
