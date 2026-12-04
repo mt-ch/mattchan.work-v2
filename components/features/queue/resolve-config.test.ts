@@ -23,6 +23,20 @@ describe("resolveConfig", () => {
     expect(resolved.cardHeight).toBeLessThan(queueConfig.cardHeight);
   });
 
+  it("halves the bend on narrow screens", () => {
+    const resolved = resolveConfig(queueConfig, { ...desktop, mobile: true });
+
+    expect(resolved.pathBend).toBe(queueConfig.pathBend / 2);
+  });
+
+  it("keeps the track straight under reduced motion, on any screen", () => {
+    for (const mobile of [false, true]) {
+      const resolved = resolveConfig(queueConfig, { mobile, reduced: true });
+
+      expect(resolved.pathBend).toBe(0);
+    }
+  });
+
   it("does not change the config it was given", () => {
     const before = { ...queueConfig };
     resolveConfig(queueConfig, { mobile: true, reduced: true });

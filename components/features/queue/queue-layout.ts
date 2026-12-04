@@ -5,6 +5,7 @@ import type { QueueConfig } from "./config";
 import { curveDepth } from "./depth-curve";
 import type { HoverState } from "./queue-hover";
 import { partShift } from "./queue-part";
+import { trackPoint } from "./queue-track";
 
 /** Brightness added to the hovered card at full strength under reduced motion. */
 export const REDUCED_BRIGHTNESS = 0.2;
@@ -140,33 +141,23 @@ function stepFor(config: QueueConfig, height: number, share: number): number {
   );
 }
 
-/**
- * Where a point along the track sits, given the track angle and direction.
- *
- * @param config - Queue config.
- * @param along - Distance along the track from the focus point, in px.
- * @returns The x and y offset in px.
- */
-function trackPoint(config: QueueConfig, along: number) {
-  const angle = (config.angle * Math.PI) / 180;
-  const direction = config.direction < 0 ? -1 : 1;
-
-  return {
-    x: direction * along * Math.cos(angle),
-    y: -along * Math.sin(angle),
-  };
-}
+/** What places a card on the track, shared by the layout and the hover effect. */
+type Track = {
+  config: QueueConfig;
+  position: number;
+  step: number;
+  bend?: number;
+};
 
 /**
  * A card's position along the track before the hover effect, kept twice: the
  * effect moves `x` and `y`, while `rest` stays for targeting.
  *
- * @param config - Queue config.
- * @param along - Distance along the track from the focus point, in px.
+ * @param input - Where on which track, as `trackPoint` takes it.
  * @returns The x and y offset in px, and the same as the resting position.
  */
-function placeOnTrack(config: QueueConfig, along: number) {
-  const rest = trackPoint(config, along);
+function placeOnTrack(input: Parameters<typeof trackPoint>[0]) {
+  const rest = trackPoint(input);
 
   return { ...rest, rest };
 }
@@ -178,17 +169,17 @@ function placeOnTrack(config: QueueConfig, along: number) {
  *
  * @param card - A laid-out card.
  * @param hover - The hovered card's key and effect amount, when there is one.
- * @param config - Queue config.
+ * @param track - The track the cards sit on.
  * @param reduced - When true the effect is a brightness change only.
  * @returns The card, changed if the effect reaches it.
  */
 function applyHover(
   card: QueueCard,
   hover: HoverState | undefined,
-  config: QueueConfig,
+  track: Track,
   reduced: boolean,
 ): QueueCard {
-  const strength = (hover?.amount ?? 0) * config.hoverStrength;
+  const strength = (hover?.amount ?? 0) * track.config.hoverStrength;
   if (hover?.key == null || strength <= 0) return card;
 
   if (reduced) {
@@ -197,7 +188,7 @@ function applyHover(
     return { ...card, brightness: 1 + REDUCED_BRIGHTNESS * strength };
   }
 
-  return partCard(card, hover.key, strength, config);
+  return partCard(card, hover.key, strength, track);
 }
 
 /**
@@ -206,23 +197,23 @@ function applyHover(
  * @param card - A laid-out card.
  * @param hoveredKey - Key of the hovered card.
  * @param strength - Effect share, 0 to 1.
- * @param config - Queue config.
+ * @param track - The track the cards sit on.
  * @returns The card, moved along the track if it is a neighbour within reach.
  */
 function partCard(
   card: QueueCard,
   hoveredKey: string,
   strength: number,
-  config: QueueConfig,
+  track: Track,
 ): QueueCard {
   const delta = Number(card.key) - Number(hoveredKey);
-  const shift = partShift(delta, card.height, strength, config);
+  const shift = partShift(delta, card.height, strength, track.config);
   if (!Number.isFinite(shift) || shift === 0) return card;
 
-  // Moving along the track shifts x and y together
-  const offset = trackPoint(config, shift);
+  // Place the card again further along, so it follows the track's bend
+  const offset = Number(card.key) - track.position + shift / track.step;
 
-  return { ...card, x: card.x + offset.x, y: card.y + offset.y };
+  return { ...card, ...trackPoint({ ...track, offset }) };
 }
 
 /**
@@ -231,25 +222,39 @@ function partCard(
  *
  * @param cards - Laid-out cards, unordered.
  * @param hover - The hovered card's key and effect amount, when there is one.
- * @param config - Queue config.
+ * @param track - The track the cards sit on.
  * @param reduced - When true the hover effect is a brightness change only.
  * @returns The cards, nearest first.
  */
 function rankAndHover(
   cards: QueueCard[],
   hover: HoverState | undefined,
-  config: QueueConfig,
+  track: Track,
   reduced: boolean,
 ): QueueCard[] {
   return cards
     .sort((a, b) => b.z - a.z)
     .map((card, rank) => ({ ...card, depthRank: rank }))
-    .map((card) => applyHover(card, hover, config, reduced));
+    .map((card) => applyHover(card, hover, track, reduced));
 }
+
+/** What the Queue is laid out from. */
+type LayoutInput = {
+  count: number;
+  orientations?: Orientation[];
+  config: QueueConfig;
+  position: number;
+  viewport: { width: number; height: number };
+  velocity?: number;
+  bend?: number;
+  hover?: HoverState;
+  reduced?: boolean;
+};
 
 /**
  * Lays out the cards of the Queue: a diagonal fan from far (top-right) to near
  * (bottom-left), cards shrinking and fading with distance from the focus card.
+ * The track is straight unless a bend turns it into an elbow at the focus card.
  *
  * @param input.count - Number of pieces; indices wrap by modulo.
  * @param input.orientations - Shape of each piece, used only when the config honours orientation.
@@ -257,20 +262,12 @@ function rankAndHover(
  * @param input.position - Scroll position as a fractional card index; the focus card is the nearest integer.
  * @param input.viewport - Viewport size in px.
  * @param input.velocity - Signed scroll speed in cards per second; faster movement skews, rotates and spreads the cards. Defaults to 0.
+ * @param input.bend - How far the track is bent at the focus card, -1 to 1 of pathBend; cards stay evenly spaced along it. Defaults to 0.
  * @param input.hover - The hovered card and how far the effect has eased in. Its neighbours part; it keeps its slot.
  * @param input.reduced - When true the hover effect only brightens the hovered card.
  * @returns The visible cards, nearest first. Empty when there are no pieces.
  */
-export function layoutQueue(input: {
-  count: number;
-  orientations?: Orientation[];
-  config: QueueConfig;
-  position: number;
-  viewport: { width: number; height: number };
-  velocity?: number;
-  hover?: HoverState;
-  reduced?: boolean;
-}): QueueCard[] {
+export function layoutQueue(input: LayoutInput): QueueCard[] {
   const { count, orientations, config, position, viewport } = input;
   if (count <= 0) return [];
 
@@ -278,6 +275,7 @@ export function layoutQueue(input: {
   const share = couplingShare(input.velocity ?? 0);
   const step = stepFor(config, height, share);
   const focusIndex = Math.round(position);
+  const track = { config, position, step, bend: input.bend };
 
   const cards: QueueCard[] = [];
   for (let slot = -config.renderBefore; slot <= config.renderAfter; slot++) {
@@ -293,7 +291,7 @@ export function layoutQueue(input: {
       pieceIndex,
       width: cardWidth(config, orientation, height),
       height,
-      ...placeOnTrack(config, offset * step),
+      ...placeOnTrack({ ...track, offset }),
       z: depthZ(config, offset, height),
       ...tiltFor(config, distance, share),
       scale: Math.max(config.minScale, 1 - distance * config.scaleFalloff),
@@ -304,5 +302,5 @@ export function layoutQueue(input: {
     });
   }
 
-  return rankAndHover(cards, input.hover, config, input.reduced ?? false);
+  return rankAndHover(cards, input.hover, track, input.reduced ?? false);
 }
