@@ -53,7 +53,7 @@ export default async function HomePage() {
 
   return (
     <main className="flex min-h-screen grid-rows-2 flex-col justify-between p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:p-xs">
-      <div className="pointer-events-none relative z-10 col-span-12 flex flex-col gap-4xl lg:top-0 lg:col-span-4 lg:shrink-0">
+      <div className="relative z-10 col-span-12 flex flex-col gap-4xl lg:top-0 lg:col-span-4 lg:shrink-0">
         <AboutIdentity about={about} />
       </div>
 

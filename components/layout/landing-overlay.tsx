@@ -19,7 +19,7 @@ export function LandingOverlay({
 }) {
   return (
     <>
-      <LocalTime className="type-mono-caption pointer-events-none relative z-10 col-span-2 col-start-11 text-right text-foreground mix-blend-difference" />
+      <LocalTime className="type-mono-caption relative z-10 col-span-2 col-start-11 text-right text-foreground mix-blend-difference" />
 
       {availability?.status ? (
         <div className="pointer-events-none relative z-10 col-span-6 col-start-7 row-start-2 self-end mix-blend-difference">

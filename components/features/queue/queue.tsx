@@ -241,7 +241,7 @@ export function Queue({
   return (
     <div
       ref={root}
-      className="fixed inset-0 touch-none overflow-clip select-none"
+      className="fixed inset-0 touch-none overflow-clip select-none z-0"
     >
       <h1 className="sr-only">{heading}</h1>
       <QueueFan
