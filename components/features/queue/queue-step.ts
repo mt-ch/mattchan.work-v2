@@ -43,6 +43,26 @@ export function measureSpeed(input: {
   return input.previous + (input.moved / dt - input.previous) * share;
 }
 
+/**
+ * The speed the drift is contributing: its configured speed and direction,
+ * scaled by how much of it is applied.
+ *
+ * @param input.share - How much of the drift is applied, 0 to 1.
+ * @param input.reduced - When true the drift is off.
+ * @param input.config - Drift speed and direction.
+ * @returns The signed speed in cards per second.
+ */
+export function driftVelocity(input: {
+  share: number;
+  reduced: boolean;
+  config: QueueConfig;
+}): number {
+  const { share, reduced, config } = input;
+  const direction = config.driftDirection < 0 ? -1 : 1;
+
+  return reduced ? 0 : direction * config.driftSpeed * share;
+}
+
 /** Where the Queue is and how fast input is carrying it. */
 export type QueueMotion = {
   /** Scroll position as a fractional card index. */
@@ -76,9 +96,8 @@ export function stepQueue(input: {
   const dt = Math.min(Math.max(input.dt, 0), MAX_DT);
 
   // Drift is a constant speed in the configured direction
-  const direction = config.driftDirection < 0 ? -1 : 1;
   const share = paused ? 0 : easeToward(motion.drift, config.resumeRate, dt);
-  const drift = reduced ? 0 : direction * config.driftSpeed * share;
+  const drift = driftVelocity({ share, reduced, config });
 
   // Momentum carries on from input and fades out
   const decayed = motion.velocity * Math.exp(-config.friction * dt);

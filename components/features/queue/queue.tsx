@@ -13,12 +13,12 @@ import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 // Local modules
 import type { Piece } from "./queue-data";
 import type { QueueConfig } from "./config";
-import type { HoverState } from "./queue-hover";
 import { layoutQueue, type QueueCard } from "./queue-layout";
 import { pickQueuePlaying } from "./queue-video";
 import { resolveConfig } from "./resolve-config";
 import { useQueueConfig } from "./use-queue-config";
 import { useQueueInput } from "./use-queue-input";
+import type { QueueReading } from "./queue-tick";
 import { useQueuePosition, type QueueControls } from "./use-queue-position";
 
 /** Viewport assumed until the real size is measured on the client. */
@@ -69,30 +69,27 @@ function useQueueRoot(
  *
  * @param pieces - Playground pieces.
  * @param config - Queue config.
- * @param position - Scroll position as a fractional card index.
- * @param velocity - Signed scroll speed in cards per second.
+ * @param reading - The position, speed, bend and hover effect of this frame.
  * @param viewport - Viewport size in px.
- * @param hover - The card the hover effect is on and how far it has eased in.
  * @param reduced - True under reduced motion.
  * @returns The visible cards.
  */
 function layoutPieces(
   pieces: Piece[],
   config: QueueConfig,
-  position: number,
-  velocity: number,
+  reading: QueueReading,
   viewport: { width: number; height: number },
-  hover: HoverState,
   reduced: boolean,
 ) {
   return layoutQueue({
     count: pieces.length,
     orientations: pieces.map((piece) => piece.orientation),
     config,
-    position,
-    velocity,
+    position: reading.position,
+    velocity: reduced ? 0 : reading.speed,
+    bend: reading.bend,
     viewport,
-    hover,
+    hover: reading.hover,
     reduced,
   });
 }
@@ -233,20 +230,9 @@ export function Queue({
 }) {
   const viewport = useViewport();
   const { config, reduced } = useResolvedConfig();
-  const { position, speed, hover, controls } = useQueuePosition(
-    config,
-    reduced,
-  );
+  const { controls, ...reading } = useQueuePosition(config, reduced);
   const root = useQueueRoot(controls, config, viewport.height);
-  const cards = layoutPieces(
-    pieces,
-    config,
-    position,
-    reduced ? 0 : speed,
-    viewport,
-    hover,
-    reduced,
-  );
+  const cards = layoutPieces(pieces, config, reading, viewport, reduced);
   const playing = pickQueuePlaying(cards, (i) => Boolean(pieces[i].videoSrc));
 
   return (

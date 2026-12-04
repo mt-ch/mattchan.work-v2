@@ -4,6 +4,7 @@ import { tileWidthFor } from "./orientation";
 import type { QueueConfig } from "./config";
 import { curveDepth } from "./depth-curve";
 import type { HoverState } from "./queue-hover";
+import { trackPoint } from "./queue-track";
 
 /** How far Peel brings a card forward at full strength, in card heights. */
 export const PEEL_LIFT = 0.25;
@@ -141,23 +142,6 @@ function stepFor(config: QueueConfig, height: number, share: number): number {
 }
 
 /**
- * Where a point along the track sits, given the track angle and direction.
- *
- * @param config - Queue config.
- * @param along - Distance along the track from the focus point, in px.
- * @returns The x and y offset in px.
- */
-function trackPoint(config: QueueConfig, along: number) {
-  const angle = (config.angle * Math.PI) / 180;
-  const direction = config.direction < 0 ? -1 : 1;
-
-  return {
-    x: direction * along * Math.cos(angle),
-    y: -along * Math.sin(angle),
-  };
-}
-
-/**
  * Applies the hover effect to the hovered card only; every other card, and the
  * card's slot on the track, are left as they are.
  *
@@ -210,9 +194,23 @@ function rankAndHover(
     .map((card) => applyHover(card, hover, config, reduced));
 }
 
+/** What the Queue is laid out from. */
+type LayoutInput = {
+  count: number;
+  orientations?: Orientation[];
+  config: QueueConfig;
+  position: number;
+  viewport: { width: number; height: number };
+  velocity?: number;
+  bend?: number;
+  hover?: HoverState;
+  reduced?: boolean;
+};
+
 /**
  * Lays out the cards of the Queue: a diagonal fan from far (top-right) to near
  * (bottom-left), cards shrinking and fading with distance from the focus card.
+ * The track is straight unless a bend turns it into an elbow at the focus card.
  *
  * @param input.count - Number of pieces; indices wrap by modulo.
  * @param input.orientations - Shape of each piece, used only when the config honours orientation.
@@ -220,20 +218,12 @@ function rankAndHover(
  * @param input.position - Scroll position as a fractional card index; the focus card is the nearest integer.
  * @param input.viewport - Viewport size in px.
  * @param input.velocity - Signed scroll speed in cards per second; faster movement skews, rotates and spreads the cards. Defaults to 0.
+ * @param input.bend - How far the track is bent at the focus card, -1 to 1 of pathBend; cards stay evenly spaced along it. Defaults to 0.
  * @param input.hover - The card the hover effect is on and how far it has eased in. Only that card changes; its slot on the track does not.
  * @param input.reduced - When true the hover effect only brightens the hovered card.
  * @returns The visible cards, nearest first. Empty when there are no pieces.
  */
-export function layoutQueue(input: {
-  count: number;
-  orientations?: Orientation[];
-  config: QueueConfig;
-  position: number;
-  viewport: { width: number; height: number };
-  velocity?: number;
-  hover?: HoverState;
-  reduced?: boolean;
-}): QueueCard[] {
+export function layoutQueue(input: LayoutInput): QueueCard[] {
   const { count, orientations, config, position, viewport } = input;
   if (count <= 0) return [];
 
@@ -256,7 +246,7 @@ export function layoutQueue(input: {
       pieceIndex,
       width: cardWidth(config, orientation, height),
       height,
-      ...trackPoint(config, offset * step),
+      ...trackPoint({ config, offset, step, bend: input.bend }),
       z: depthZ(config, offset, height),
       ...tiltFor(config, distance, share),
       scale: Math.max(config.minScale, 1 - distance * config.scaleFalloff),

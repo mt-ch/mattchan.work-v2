@@ -65,6 +65,18 @@ export type QueueConfig = {
   resumeDelay: number;
   /** How fast the drift eases back in once resumed, per second; higher is quicker. */
   resumeRate: number;
+  /** Total turn of the track's far arm at full bend, in degrees; 0 keeps it straight. */
+  pathBend: number;
+  /** Scroll speed added on top of the drift that gives about three quarters of the bend, in cards per second. */
+  bendFullSpeed: number;
+  /** Seconds the bend takes to build. */
+  bendEase: number;
+  /** Seconds the bend takes to release. */
+  bendRelease: number;
+  /** How far the bend springs past its target as it moves, 0 (none) to 0.9. */
+  bendOvershoot: number;
+  /** Width of the elbow, as a share of the half-window; small is a sharp kink. */
+  bendWidth: number;
   /** Which effect the hovered or focused card plays. */
   hoverEffect: HoverEffect;
   /** How far the effect goes, 0 (none) to 1 (full); Peel turns the card this share of the way to face the camera. */
@@ -103,6 +115,12 @@ export const queueConfig: QueueConfig = {
   velocitySpread: 0.15,
   resumeDelay: 1.2,
   resumeRate: 2,
+  pathBend: 16,
+  bendFullSpeed: 10,
+  bendEase: 2,
+  bendRelease: 0.21,
+  bendOvershoot: 0.68,
+  bendWidth: 0.3,
   hoverEffect: "peel",
   hoverStrength: 1,
   hoverRate: 8,
