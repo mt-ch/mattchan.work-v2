@@ -7,7 +7,7 @@ export type BendState = {
   /** The bend, -1 to 1 of the full elbow; 0 is straight. */
   value: number;
   /** Rate of change of the bend, per second. */
-  speed: number;
+  rate: number;
 };
 
 /** Longest step the spring integrates at once; short enough to stay stable at the fastest timings. */
@@ -46,16 +46,16 @@ function springStep(
   const omega = SETTLE_FACTOR / Math.max(ease, MIN_EASE);
   const zeta = Math.max(1 - config.bendOvershoot, MIN_DAMPING);
 
-  // Semi-implicit Euler: speed first, then the value from the new speed
+  // Semi-implicit Euler: rate first, then the value from the new rate
   const accel =
-    omega * omega * (target - state.value) - 2 * zeta * omega * state.speed;
-  const speed = state.speed + accel * dt;
-  const value = state.value + speed * dt;
+    omega * omega * (target - state.value) - 2 * zeta * omega * state.rate;
+  const rate = state.rate + accel * dt;
+  const value = state.value + rate * dt;
 
   // An overshoot while building stops at the full bend
-  if (Math.abs(value) > 1) return { value: Math.sign(value), speed: 0 };
+  if (Math.abs(value) > 1) return { value: Math.sign(value), rate: 0 };
 
-  return { value, speed };
+  return { value, rate };
 }
 
 /**

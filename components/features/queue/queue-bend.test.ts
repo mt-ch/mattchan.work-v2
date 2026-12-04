@@ -6,10 +6,18 @@ import { queueConfig } from "./config";
 import { stepBend, type BendState } from "./queue-bend";
 
 const FRAME = 1 / 60;
-const REST: BendState = { value: 0, speed: 0 };
+const REST: BendState = { value: 0, rate: 0 };
 const DRIFT = queueConfig.driftSpeed;
 
-/** Steps the bend for some seconds at a constant speed, returning every frame. */
+/**
+ * Steps the bend for some seconds at a constant speed.
+ *
+ * @param seconds - How long to run.
+ * @param added - Speed on top of the drift, in cards per second.
+ * @param from - The bend to start from.
+ * @param config - Queue config.
+ * @returns The bend after every frame.
+ */
 function run(
   seconds: number,
   added: number,
@@ -32,6 +40,12 @@ function run(
   return frames;
 }
 
+/**
+ * The final frame of a run.
+ *
+ * @param frames - Frames from `run`.
+ * @returns The last one.
+ */
 const last = (frames: BendState[]) => frames[frames.length - 1];
 
 describe("stepBend", () => {
@@ -82,7 +96,7 @@ describe("stepBend", () => {
   });
 
   it("springs past straight before settling when there is overshoot", () => {
-    const frames = run(3, 0, { value: 0.8, speed: 0 });
+    const frames = run(3, 0, { value: 0.8, rate: 0 });
 
     expect(Math.min(...frames.map((f) => f.value))).toBeLessThan(-0.05);
     expect(last(frames).value).toBeCloseTo(0, 2);
@@ -90,7 +104,7 @@ describe("stepBend", () => {
 
   it("never crosses straight without overshoot", () => {
     const config = { ...queueConfig, bendOvershoot: 0 };
-    const frames = run(3, 0, { value: 0.8, speed: 0 }, config);
+    const frames = run(3, 0, { value: 0.8, rate: 0 }, config);
 
     for (const frame of frames) expect(frame.value).toBeGreaterThanOrEqual(0);
     expect(last(frames).value).toBeCloseTo(0, 2);
@@ -98,7 +112,7 @@ describe("stepBend", () => {
 
   it("clamps a huge frame time, so a resumed tab does not jump", () => {
     const input = {
-      state: { value: 0.5, speed: 0 },
+      state: { value: 0.5, rate: 0 },
       speed: 8,
       drift: DRIFT,
       config: queueConfig,

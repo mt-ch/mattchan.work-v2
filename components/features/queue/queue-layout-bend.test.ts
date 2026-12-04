@@ -10,7 +10,13 @@ const base = { count: 20, config: queueConfig, position: 0, viewport };
 const radians = (queueConfig.angle * Math.PI) / 180;
 const step = viewport.height * queueConfig.cardHeight * queueConfig.spacing;
 
-/** Cards in track order, nearest end first, so index renderBefore is the focus card. */
+/**
+ * Lays out the Queue with a bend, in track order from the near end.
+ *
+ * @param bend - The bend, -1 to 1.
+ * @param config - Config values to change.
+ * @returns The cards; index renderBefore is the focus card.
+ */
 function track(bend: number, config: Partial<QueueConfig> = {}) {
   return layoutQueue({
     ...base,
@@ -19,12 +25,23 @@ function track(bend: number, config: Partial<QueueConfig> = {}) {
   }).sort((a, b) => Number(a.key) - Number(b.key));
 }
 
-/** Signed distance of a card from the straight diagonal; positive is up and to the left. */
+/**
+ * How far a card sits from the straight diagonal.
+ *
+ * @param card - A laid-out card.
+ * @returns The signed distance in px; positive is up and to the left.
+ */
 function offTrack(card: QueueCard): number {
   return -(card.x * Math.sin(radians) + card.y * Math.cos(radians));
 }
 
-/** On-screen heading from one card to the next, in degrees above horizontal. */
+/**
+ * On-screen heading from one card to the next.
+ *
+ * @param a - The nearer card.
+ * @param b - The farther card.
+ * @returns The heading in degrees above horizontal.
+ */
 function heading(a: QueueCard, b: QueueCard): number {
   return (Math.atan2(a.y - b.y, b.x - a.x) * 180) / Math.PI;
 }
@@ -77,7 +94,7 @@ describe("layoutQueue bend", () => {
     }
   });
 
-  it("keeps cards evenly spaced along the curve at full bend", () => {
+  it("keeps cards evenly spaced along the bent track at full bend", () => {
     const cards = track(1, { pathBend: 45 });
 
     cards.slice(1).forEach((card, i) => {
@@ -107,6 +124,12 @@ describe("layoutQueue bend", () => {
   });
 
   it("spreads the turn over more of the track with a wider elbow", () => {
+    /**
+     * How much of the far end's deviation the card next to the focus already has.
+     *
+     * @param bendWidth - Width of the elbow.
+     * @returns The ratio.
+     */
     const share = (bendWidth: number) => {
       const cards = track(1, { bendWidth });
 

@@ -37,7 +37,7 @@ export function restingCore(config: QueueConfig): Core {
     seen: 0,
     holds: false,
     speed: 0,
-    bend: { value: 0, speed: 0 },
+    bend: { value: 0, rate: 0 },
     hovered: null,
     hoverState: { key: null, amount: 0 },
     resumeAt: 0,

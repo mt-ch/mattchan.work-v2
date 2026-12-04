@@ -19,18 +19,16 @@ function bell(u: number, width: number): number {
 }
 
 /**
- * Area under the bell from one distance to another, by the midpoint rule.
+ * Area under the bell from the focus point to the far end, by the midpoint rule.
  *
- * @param from - Start distance.
- * @param to - End distance.
  * @param width - Width of the elbow.
  * @returns The area.
  */
-function bellArea(from: number, to: number, width: number): number {
-  const du = (to - from) / STEPS;
+function bellArea(width: number): number {
+  const du = 1 / STEPS;
 
   let area = 0;
-  for (let i = 0; i < STEPS; i++) area += bell(from + du * (i + 0.5), width);
+  for (let i = 0; i < STEPS; i++) area += bell(du * (i + 0.5), width);
 
   return area * du;
 }
@@ -57,7 +55,7 @@ function walk(input: {
   const width = Math.max(input.width, MIN_WIDTH);
 
   // Scale the bell so the heading has turned by exactly `turn` at the far end
-  const perArea = turn / bellArea(0, 1, width);
+  const perArea = turn / bellArea(width);
 
   const ds = along / STEPS;
   const du = ds / reach;
