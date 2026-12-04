@@ -8,6 +8,36 @@ import type { QueueControls } from "./queue-core";
 type Holds = { pressed: boolean; focused: boolean };
 
 /**
+ * Tells keyboard focus from the focus a mouse press causes, which must not
+ * outrank the pointer. A pressed card stays discounted until focus moves to
+ * another element, so switching tab and back does not turn it into keyboard focus.
+ *
+ * @param holds - Hold flags; `pressed` is true while a press is down.
+ * @returns `down` records a press's pointer type; `ignores` is true for focus events to drop.
+ */
+function createPressFocus(holds: Holds) {
+  let mouse = false;
+  let clicked: EventTarget | null = null;
+
+  return {
+    down(e: PointerEvent) {
+      mouse = e.pointerType !== "touch";
+    },
+    ignores(e: FocusEvent): boolean {
+      if (e.type === "focusout") {
+        if (e.relatedTarget) clicked = null;
+
+        return false;
+      }
+      if (holds.pressed && mouse) clicked = e.target;
+      else if (e.target !== clicked) clicked = null;
+
+      return clicked !== null;
+    },
+  };
+}
+
+/**
  * Finds the card an event target sits in.
  *
  * @param target - An event target.
@@ -46,7 +76,10 @@ function createHandlers(
   sync: () => void,
   read: () => { config: QueueConfig; height: number },
 ) {
+  const press = createPressFocus(holds);
+
   return {
+    down: press.down,
     wheel(e: WheelEvent) {
       e.preventDefault();
       const px = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -68,8 +101,7 @@ function createHandlers(
       controls.point(null);
     },
     focus(e: FocusEvent) {
-      // Focus that a press causes is not keyboard focus, so it must not outrank the pointer
-      if (e.type === "focusin" && holds.pressed) return;
+      if (press.ignores(e)) return;
 
       holds.focused = e.type === "focusin";
       controls.focus(
@@ -104,6 +136,7 @@ export function attachInput(
 
   const listeners: [EventTarget, string, EventListener, unknown?][] = [
     [el, "wheel", handlers.wheel as EventListener, { passive: false }],
+    [el, "pointerdown", handlers.down as EventListener],
     [el, "pointerdown", drag.down as EventListener],
     [el, "pointerover", handlers.point as EventListener],
     [el, "pointermove", handlers.point as EventListener],

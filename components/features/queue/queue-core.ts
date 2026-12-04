@@ -6,11 +6,9 @@ import type { QueueConfig } from "./config";
 import { impulseFor } from "./queue-input";
 import type { HoverState } from "./queue-hover";
 import type { QueueCard } from "./queue-layout";
+import type { Point, Viewport } from "./queue-stage";
 import type { QueueMotion } from "./queue-step";
 import { targetCard } from "./queue-target";
-
-/** Viewport size in px. */
-type Viewport = { width: number; height: number };
 
 /** What input can do to the Queue's motion. */
 export type QueueControls = {
@@ -25,7 +23,7 @@ export type QueueControls = {
   /** Reports the card with focus, by key, or null when none. */
   focus: (key: string | null) => void;
   /** Reports where the mouse is, in viewport px, or null when it is away. */
-  point: (pointer: { x: number; y: number } | null) => void;
+  point: (pointer: Point | null) => void;
   /** Re-chooses the card the pointer targets among the cards now on screen. */
   target: (cards: QueueCard[], viewport: Viewport) => void;
 };
@@ -38,7 +36,7 @@ export type Core = {
   /** Key of the card with focus, or null. */
   focused: string | null;
   /** Mouse position in viewport px, or null when it is away. */
-  pointer: { x: number; y: number } | null;
+  pointer: Point | null;
   /** Key of the card the pointer targets, or null; a target holds the drift. */
   targeted: string | null;
   hoverState: HoverState;

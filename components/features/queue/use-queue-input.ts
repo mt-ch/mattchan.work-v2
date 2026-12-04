@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 // Local modules
 import type { QueueConfig } from "./config";
 import type { QueueCard } from "./queue-layout";
+import type { Viewport } from "./queue-stage";
 import { attachInput } from "./queue-handlers";
 import type { QueueControls } from "./queue-core";
 
@@ -48,7 +49,7 @@ export function useQueueInput(
 export function useQueueTargeting(
   controls: QueueControls,
   cards: QueueCard[],
-  viewport: { width: number; height: number },
+  viewport: Viewport,
 ) {
   useEffect(() => {
     controls.target(cards, viewport);

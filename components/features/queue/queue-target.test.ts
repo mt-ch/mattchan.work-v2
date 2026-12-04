@@ -94,6 +94,12 @@ describe("targetCard", () => {
   it("sizes the band from the card's height on screen", () => {
     // The focus card is 272px tall; step off the 37° track at right angles
     const on = centre(cards, "0");
+    /**
+     * A point off the track beside the focus card.
+     *
+     * @param distance - Distance from the track in px.
+     * @returns The point in viewport px.
+     */
     const off = (distance: number) => ({
       x: on.x + distance * Math.sin((37 * Math.PI) / 180),
       y: on.y + distance * Math.cos((37 * Math.PI) / 180),
@@ -165,6 +171,13 @@ describe("targetCard", () => {
       { ...card, key: "1", rest: { x: 900, y: -450 } },
     ];
     const square = { width: 1000, height: 1000 };
+    /**
+     * Targets a card on the half-size stage.
+     *
+     * @param x - Pointer x in px.
+     * @param y - Pointer y in px.
+     * @returns The targeted key, or null.
+     */
     const at = (x: number, y: number) =>
       target({ x, y }, { cards, config, viewport: square });
 

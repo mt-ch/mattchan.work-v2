@@ -16,6 +16,7 @@ import type { QueueConfig } from "./config";
 import type { QueueControls } from "./queue-core";
 import type { HoverState } from "./queue-hover";
 import { layoutQueue, type QueueCard } from "./queue-layout";
+import { stagePerspective, type Viewport } from "./queue-stage";
 import { pickQueuePlaying } from "./queue-video";
 import { resolveConfig } from "./resolve-config";
 import { useQueueConfig } from "./use-queue-config";
@@ -179,7 +180,7 @@ function QueueFan({
   cards: QueueCard[];
   pieces: Piece[];
   config: QueueConfig;
-  viewport: { width: number; height: number };
+  viewport: Viewport;
   controls: QueueControls;
 }) {
   useQueueTargeting(controls, cards, viewport);
@@ -189,7 +190,7 @@ function QueueFan({
     <div
       className="absolute inset-0"
       style={{
-        perspective: `${config.perspective * viewport.height * config.cardHeight}px`,
+        perspective: `${stagePerspective(config, viewport.height)}px`,
         perspectiveOrigin: `${config.cameraX * 100}% ${config.cameraY * 100}%`,
         transformStyle: "preserve-3d",
       }}

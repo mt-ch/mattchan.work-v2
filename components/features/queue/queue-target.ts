@@ -1,9 +1,7 @@
 // Local modules
 import type { QueueConfig } from "./config";
 import type { QueueCard } from "./queue-layout";
-
-/** A point or size pair in viewport px. */
-type Point = { x: number; y: number };
+import { stagePerspective, type Point, type Viewport } from "./queue-stage";
 
 /** A resting card as drawn on screen, after perspective. */
 type DrawnCard = Point & {
@@ -34,10 +32,10 @@ type TrackHit = {
 function drawnCards(
   cards: QueueCard[],
   config: QueueConfig,
-  viewport: { width: number; height: number },
+  viewport: Viewport,
 ): DrawnCard[] {
   const { width, height } = viewport;
-  const perspective = config.perspective * height * config.cardHeight;
+  const perspective = stagePerspective(config, height);
   const camera = { x: config.cameraX * width, y: config.cameraY * height };
 
   return cards
@@ -113,7 +111,7 @@ function nearestOnTrack(point: Point, drawn: DrawnCard[]): TrackHit | null {
 export function targetCard(input: {
   cards: QueueCard[];
   config: QueueConfig;
-  viewport: { width: number; height: number };
+  viewport: Viewport;
   pointer: Point | null;
   current: string | null;
 }): string | null {
