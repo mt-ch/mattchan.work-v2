@@ -7,9 +7,6 @@ on:
 jobs:
   ci:
     runs-on: ubuntu-latest
-    env:
-      NEXT_PUBLIC_SANITY_PROJECT_ID: ci-project
-      NEXT_PUBLIC_SANITY_DATASET: v2
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -22,3 +19,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: ci-project
+          NEXT_PUBLIC_SANITY_DATASET: v2

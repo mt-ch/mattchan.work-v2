@@ -12,6 +12,12 @@ export const projectId = assertValue(
 );
 
 /**
+ * GitHub Actions sets this dummy project ID so the app can boot without a
+ * real CMS. Queries against it 404, so callers should skip live fetches.
+ */
+export const isCiSanityPlaceholder = projectId === "ci-project";
+
+/**
  * Fails loudly at import time when a required environment variable is unset.
  *
  * @param v - The value read from the environment.
