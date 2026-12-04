@@ -131,6 +131,30 @@ describe("layoutQueue part hover", () => {
     expect(flipped.y).toBeCloseTo(plain.y);
   });
 
+  it("slides neighbours along the bent track, not off it", () => {
+    // A gap of one card step puts each neighbour where the next card rests
+    const config = {
+      ...queueConfig,
+      hoverReach: 1,
+      hoverGap: queueConfig.spacing,
+    };
+    const input = { ...base, config, bend: 1 };
+    const focus = layoutQueue(input).find((c) => c.focus)!;
+    const bent = layoutQueue(input);
+    const parted = layoutQueue({
+      ...input,
+      hover: { key: focus.key, amount: 1 },
+    });
+
+    for (const side of [1, -1]) {
+      const moved = parted.find((c) => c.key === `${side}`)!;
+      const slot = bent.find((c) => c.key === `${side * 2}`)!;
+
+      expect(moved.x).toBeCloseTo(slot.x, 1);
+      expect(moved.y).toBeCloseTo(slot.y, 1);
+    }
+  });
+
   it("only brightens the hovered card under reduced motion", () => {
     hovered({ reduced: true }).forEach((card) => {
       if (card.key === target) {

@@ -39,6 +39,10 @@ _Avoid_: Tile (a Queue item is a card), carousel, stream
 One item of the Queue: a Playground piece shown at 4:5 and linking to its Project. The card at the focus point is the focus card.
 _Avoid_: Tile, Cell
 
+**Bend**:
+The elbow the Queue's track takes at the focus card while the visitor scrolls; straight while it drifts.
+_Avoid_: Wave, curve
+
 **Playground piece**:
 A single image or video shown in the Queue, with its orientation (portrait 4:5 or landscape 3:2) and the Project it belongs to. Its own document in Sanity, and the only source of Queue content. The Playground canvas it was first made for has been removed (see ADR 0011), but the document type keeps its name.
 _Avoid_: Tile, Card (a card is how a piece appears in the Queue)
