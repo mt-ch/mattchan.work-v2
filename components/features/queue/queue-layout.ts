@@ -6,6 +6,7 @@ import { curveDepth } from "./depth-curve";
 import type { HoverState } from "./queue-hover";
 import { partShift } from "./queue-part";
 import { rippleOffset } from "./queue-ripple";
+import { refinedPartCard } from "./part-prototype/part-layout.prototype";
 
 /** How far Peel brings a card forward at full strength, in card heights. */
 export const PEEL_LIFT = 0.25;
@@ -152,7 +153,7 @@ function stepFor(config: QueueConfig, height: number, share: number): number {
  * @param along - Distance along the track from the focus point, in px.
  * @returns The x and y offset in px.
  */
-function trackPoint(config: QueueConfig, along: number) {
+export function trackPoint(config: QueueConfig, along: number) {
   const angle = (config.angle * Math.PI) / 180;
   const direction = config.direction < 0 ? -1 : 1;
 
@@ -180,6 +181,10 @@ function applyHover(
 ): QueueCard {
   const strength = (hover?.amount ?? 0) * config.hoverStrength;
   if (!hover || strength <= 0) return card;
+  // PROTOTYPE: variant C's refined Part, centred on a sliding position
+  if (config.hoverEffect === "part" && hover.at !== undefined) {
+    return refinedPartCard(card, hover.at, strength, config, reduced);
+  }
   if (config.hoverEffect === "ripple") {
     return rippleCard(card, hover, config, reduced, strength);
   }

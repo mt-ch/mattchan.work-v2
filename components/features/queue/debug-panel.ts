@@ -37,6 +37,15 @@ const RANGES: Partial<Record<keyof QueueConfig, Range>> = {
   hoverRate: { min: 0.5, max: 30, step: 0.5 },
   hoverReach: { min: 0, max: 6, step: 1 },
   hoverGap: { min: 0, max: 1, step: 0.01 },
+  protoBand: { min: 0.1, max: 1.5, step: 0.01 },
+  protoDeadZone: { min: 0, max: 0.5, step: 0.01 },
+  protoStiffness: { min: 10, max: 600, step: 5 },
+  protoDamping: { min: 1, max: 60, step: 0.5 },
+  protoReveal: { min: 0, max: 2, step: 0.01 },
+  protoFarShare: { min: 0, max: 1, step: 0.01 },
+  protoDim: { min: 0, max: 1, step: 0.01 },
+  protoShrink: { min: 0, max: 0.5, step: 0.005 },
+  protoBack: { min: 0, max: 1, step: 0.01 },
 };
 
 /**

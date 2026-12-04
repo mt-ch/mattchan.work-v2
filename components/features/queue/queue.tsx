@@ -20,6 +20,12 @@ import { resolveConfig } from "./resolve-config";
 import { useQueueConfig } from "./use-queue-config";
 import { useQueueInput } from "./use-queue-input";
 import { useQueuePosition, type QueueControls } from "./use-queue-position";
+import {
+  PrototypeSwitcher,
+  TargetingOverlay,
+  usePartTargeting,
+  usePrototypeVariant,
+} from "./part-prototype/part-prototype";
 
 /** Viewport assumed until the real size is measured on the client. */
 const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
@@ -232,7 +238,11 @@ export function Queue({
   heading: string;
 }) {
   const viewport = useViewport();
-  const { config, reduced } = useResolvedConfig();
+  const resolved = useResolvedConfig();
+  const reduced = resolved.reduced;
+  // PROTOTYPE: every variant compares Part
+  const config = { ...resolved.config, hoverEffect: "part" as const };
+  const proto = usePrototypeVariant();
   const { position, speed, hover, controls } = useQueuePosition(
     config,
     reduced,
@@ -247,21 +257,49 @@ export function Queue({
     hover,
     reduced,
   );
+  const rest = layoutPieces(
+    pieces,
+    config,
+    position,
+    reduced ? 0 : speed,
+    viewport,
+    { key: null, amount: 0, elapsed: 0 },
+    reduced,
+  );
+  const targeting = usePartTargeting({
+    root,
+    rest,
+    config,
+    viewport,
+    controls,
+    variant: proto.variant,
+  });
   const playing = pickQueuePlaying(cards, (i) => Boolean(pieces[i].videoSrc));
 
   return (
-    <div
-      ref={root}
-      className="fixed inset-0 touch-none overflow-clip select-none"
-    >
-      <h1 className="sr-only">{heading}</h1>
-      <QueueFan
-        cards={cards}
-        pieces={pieces}
-        config={config}
-        height={viewport.height}
-        playing={playing}
-      />
-    </div>
+    <>
+      <div
+        ref={root}
+        className="fixed inset-0 touch-none overflow-clip select-none"
+      >
+        <h1 className="sr-only">{heading}</h1>
+        <QueueFan
+          cards={cards}
+          pieces={pieces}
+          config={config}
+          height={viewport.height}
+          playing={playing}
+        />
+        {proto.debug ? (
+          <TargetingOverlay
+            {...targeting}
+            hover={hover}
+            config={config}
+            variant={proto.variant}
+          />
+        ) : null}
+      </div>
+      <PrototypeSwitcher variant={proto.variant} choose={proto.choose} />
+    </>
   );
 }

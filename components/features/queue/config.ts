@@ -75,6 +75,24 @@ export type QueueConfig = {
   hoverReach: number;
   /** How far Part pushes the nearest neighbour at full strength, in card heights; further cards move less. */
   hoverGap: number;
+  /** PROTOTYPE (Part refinement): half-width of the hover band round the on-screen track, as a share of a card's on-screen height. */
+  protoBand: number;
+  /** PROTOTYPE: extra distance past halfway, in cards, before hover moves to the next card. */
+  protoDeadZone: number;
+  /** PROTOTYPE: spring stiffness of the sliding gap. */
+  protoStiffness: number;
+  /** PROTOTYPE: spring damping of the sliding gap; below 2*sqrt(stiffness) it overshoots. */
+  protoDamping: number;
+  /** PROTOTYPE: reveal gap as a share of the gap that just clears the overlap (1 = exactly clear). */
+  protoReveal: number;
+  /** PROTOTYPE: how far the farther side parts, as a share of the nearer side. */
+  protoFarShare: number;
+  /** PROTOTYPE: opacity parted neighbours lose at full effect. */
+  protoDim: number;
+  /** PROTOTYPE: scale parted neighbours lose at full effect. */
+  protoShrink: number;
+  /** PROTOTYPE: how far parted neighbours step back, in card heights. */
+  protoBack: number;
 };
 
 export const queueConfig: QueueConfig = {
@@ -112,4 +130,13 @@ export const queueConfig: QueueConfig = {
   hoverRate: 8,
   hoverReach: 2,
   hoverGap: 0.3,
+  protoBand: 0.5,
+  protoDeadZone: 0.1,
+  protoStiffness: 120,
+  protoDamping: 18,
+  protoReveal: 1,
+  protoFarShare: 0.35,
+  protoDim: 0.15,
+  protoShrink: 0.04,
+  protoBack: 0.1,
 };

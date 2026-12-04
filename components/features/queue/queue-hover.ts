@@ -15,6 +15,10 @@ export type HoverState = {
   amount: number;
   /** Seconds the effect has been on this card, for effects that play over time. */
   elapsed: number;
+  /** PROTOTYPE (variant C): continuous card index the gap is centred on, sprung toward the hovered card. */
+  at?: number;
+  /** PROTOTYPE (variant C): speed of `at`, in cards per second. */
+  atVelocity?: number;
 };
 
 /**

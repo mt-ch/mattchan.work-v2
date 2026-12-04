@@ -9,6 +9,8 @@ import type { QueueConfig } from "./config";
 import { impulseFor, isPaused } from "./queue-input";
 import { isStill, stepHover, type HoverState } from "./queue-hover";
 import { measureSpeed, stepQueue, type QueueMotion } from "./queue-step";
+import { stepPartHover } from "./part-prototype/part-step.prototype";
+import type { PrototypeVariant } from "./part-prototype/variant.prototype";
 
 /** What input can do to the Queue's motion. */
 export type QueueControls = {
@@ -22,6 +24,10 @@ export type QueueControls = {
   hold: (on: boolean) => void;
   /** Reports the card under the pointer or focus, by key, or null when none. */
   hover: (key: string | null) => void;
+  /** PROTOTYPE: reports the card with keyboard focus, so geometry targeting can still defer to it. */
+  focusKey: (key: string | null) => void;
+  /** PROTOTYPE: the variant, and the card the track geometry targets (null outside the band). */
+  proto: (input: { variant: PrototypeVariant; key: string | null }) => void;
 };
 
 /** Mutable state shared by the ticker and the controls. */
@@ -31,6 +37,9 @@ type Core = {
   speed: number;
   hovered: string | null;
   hoverState: HoverState;
+  variant: PrototypeVariant;
+  geoKey: string | null;
+  focusKey: string | null;
   resumeAt: number;
   config: QueueConfig;
   reduced: boolean;
@@ -49,6 +58,9 @@ function createCore(config: QueueConfig) {
     speed: 0,
     hovered: null,
     hoverState: { key: null, amount: 0, elapsed: 0 },
+    variant: "C",
+    geoKey: null,
+    focusKey: null,
     resumeAt: 0,
     config,
     reduced: false,
@@ -78,6 +90,15 @@ function createCore(config: QueueConfig) {
     hover: (key) => {
       core.hovered = key;
     },
+    focusKey: (key) => {
+      core.focusKey = key;
+    },
+    proto: ({ variant, key }) => {
+      // Leaving the band lets the drift resume after the usual delay
+      if (core.geoKey !== null && key === null) touch();
+      core.variant = variant;
+      core.geoKey = key;
+    },
   };
 
   // Take the latest config and motion preference each render
@@ -97,9 +118,27 @@ function createCore(config: QueueConfig) {
  * @returns The new hover state.
  */
 function easeHover(core: Core, dt: number): HoverState {
+  // PROTOTYPE: B and C take hover from the track geometry, focus still wins
+  const hovered =
+    core.variant === "A" ? core.hovered : (core.focusKey ?? core.geoKey);
+  if (core.variant === "C") {
+    return stepPartHover({
+      state: core.hoverState,
+      hovered,
+      still: isStill(core.speed),
+      rate: core.config.hoverRate,
+      stiffness: core.config.protoStiffness,
+      damping: core.config.protoDamping,
+      dt,
+    });
+  }
   return stepHover({
-    state: core.hoverState,
-    hovered: core.hovered,
+    state: {
+      key: core.hoverState.key,
+      amount: core.hoverState.amount,
+      elapsed: core.hoverState.elapsed,
+    },
+    hovered,
     still: isStill(core.speed),
     rate: core.config.hoverRate,
     dt,
@@ -127,7 +166,7 @@ function createTick(
     core.motion = stepQueue({
       motion: core.motion,
       paused: isPaused({
-        holds: core.holds,
+        holds: core.holds || (core.variant !== "A" && core.geoKey !== null),
         now: time,
         resumeAt: core.resumeAt,
       }),

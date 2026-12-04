@@ -107,6 +107,7 @@ function createHoldState(controls: QueueControls) {
   const sync = () => {
     controls.hold(Object.values(holds).some(Boolean));
     controls.hover(keys.pointer ?? keys.focus);
+    controls.focusKey(keys.focus);
   };
 
   // Only report a change, so a resting pointer does not keep restarting the resume delay
