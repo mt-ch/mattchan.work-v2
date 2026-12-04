@@ -7,10 +7,17 @@ import { mergeQueueConfig } from "./config-overrides";
 
 describe("mergeQueueConfig", () => {
   it("applies saved values of the right type", () => {
-    const merged = mergeQueueConfig(queueConfig, { angle: 40, direction: -1 });
+    const merged = mergeQueueConfig(queueConfig, {
+      angle: 40,
+      direction: -1,
+      hoverStiffness: 90,
+      hoverDamping: 22,
+    });
 
     expect(merged.angle).toBe(40);
     expect(merged.direction).toBe(-1);
+    expect(merged.hoverStiffness).toBe(90);
+    expect(merged.hoverDamping).toBe(22);
   });
 
   it("ignores unknown keys and wrong types", () => {

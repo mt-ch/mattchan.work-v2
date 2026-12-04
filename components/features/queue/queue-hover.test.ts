@@ -2,81 +2,101 @@
 import { describe, expect, it } from "vitest";
 
 // Local modules
-import { isStill, stepHover } from "./queue-hover";
+import { queueConfig } from "./config";
+import { isStill, stepHover, type HoverState } from "./queue-hover";
 
-const base = { rate: 8, dt: 0.05, still: true };
+const rest: HoverState = { at: null, atVelocity: 0, amount: 0 };
+const spring = {
+  rate: queueConfig.hoverRate,
+  stiffness: queueConfig.hoverStiffness,
+  damping: queueConfig.hoverDamping,
+  dt: 0.05,
+  still: true,
+};
 
 describe("stepHover", () => {
-  it("eases up while a card is hovered and the Queue is still", () => {
-    const claimed = stepHover({
-      ...base,
-      state: { key: null, amount: 0 },
-      hovered: "3",
-    });
-    const rising = stepHover({ ...base, state: claimed, hovered: "3" });
-    const more = stepHover({ ...base, state: rising, hovered: "3" });
-
-    expect(claimed).toEqual({ key: "3", amount: 0 });
-    expect(rising.amount).toBeGreaterThan(0);
-    expect(more.amount).toBeGreaterThan(rising.amount);
-    expect(more.amount).toBeLessThan(1);
-  });
-
-  it("eases down when unhovered, then lets go of the key", () => {
-    let state = { key: "3" as string | null, amount: 1 };
-    state = stepHover({ ...base, state, hovered: null });
-
-    expect(state.key).toBe("3");
-    expect(state.amount).toBeLessThan(1);
-
-    for (let i = 0; i < 100; i++)
-      state = stepHover({ ...base, state, hovered: null });
-    expect(state).toEqual({ key: null, amount: 0 });
-  });
-
-  it("eases down while the Queue is moving", () => {
+  it("snaps to the first target", () => {
     const next = stepHover({
-      ...base,
-      still: false,
-      state: { key: "3", amount: 1 },
+      ...spring,
+      state: rest,
       hovered: "3",
     });
 
+    expect(next.at).toBe(3);
+    expect(next.atVelocity).toBe(0);
+    expect(next.amount).toBeGreaterThan(0);
+  });
+
+  it("springs toward a new target without a jump", () => {
+    let state: HoverState = { at: 3, atVelocity: 0, amount: 1 };
+    const steps: number[] = [];
+
+    for (let i = 0; i < 200; i++) {
+      const before = state.at ?? 0;
+      state = stepHover({ ...spring, state, hovered: "4" });
+      steps.push(Math.abs((state.at ?? 0) - before));
+    }
+
+    expect(state.at).toBeCloseTo(4);
+    expect(Math.max(...steps)).toBeLessThan(0.5);
+  });
+
+  it("overshoots slightly at the default damping, then settles", () => {
+    let state: HoverState = { at: 3, atVelocity: 0, amount: 1 };
+    let peak = 3;
+
+    for (let i = 0; i < 200; i++) {
+      state = stepHover({ ...spring, dt: 0.016, state, hovered: "4" });
+      peak = Math.max(peak, state.at ?? peak);
+    }
+
+    expect(peak).toBeGreaterThan(4);
+    expect(peak).toBeLessThan(4.2);
+    expect(state.at).toBeCloseTo(4);
+  });
+
+  it("eases the amount down while the Queue is moving", () => {
+    const next = stepHover({
+      ...spring,
+      still: false,
+      state: { at: 3, atVelocity: 0, amount: 1 },
+      hovered: "3",
+    });
+
+    expect(next.at).toBe(3);
     expect(next.amount).toBeLessThan(1);
   });
 
   it("caps long frames", () => {
+    const start: HoverState = { at: 3, atVelocity: 0, amount: 0.5 };
     const long = stepHover({
-      ...base,
+      ...spring,
       dt: 60,
-      state: { key: "3", amount: 0.5 },
-      hovered: "3",
+      state: start,
+      hovered: "4",
     });
     const capped = stepHover({
-      ...base,
+      ...spring,
       dt: 0.1,
-      state: { key: "3", amount: 0.5 },
-      hovered: "3",
+      state: start,
+      hovered: "4",
     });
 
+    expect(long.at).toBeCloseTo(capped.at ?? 0);
     expect(long.amount).toBeCloseTo(capped.amount);
     expect(long.amount).toBeLessThan(1);
   });
 
-  it("hands over between keys by easing out first, with no jump", () => {
-    let state = { key: "3" as string | null, amount: 1 };
-    const seen: number[] = [];
+  it("eases down when unhovered, then lets go of the centre", () => {
+    let state: HoverState = { at: 3, atVelocity: 0, amount: 1 };
+    state = stepHover({ ...spring, state, hovered: null });
 
-    for (let i = 0; i < 200; i++) {
-      const before = state;
-      state = stepHover({ ...base, state, hovered: "4" });
-      seen.push(Math.abs(state.amount - before.amount));
-      if (state.key === "4") break;
-    }
+    expect(state.at).toBe(3);
+    expect(state.amount).toBeLessThan(1);
 
-    expect(state.key).toBe("4");
-    expect(state.amount).toBe(0);
-    expect(Math.max(...seen)).toBeLessThan(0.5);
+    for (let i = 0; i < 100; i++)
+      state = stepHover({ ...spring, state, hovered: null });
+    expect(state).toEqual(rest);
   });
 });
 

@@ -19,7 +19,9 @@ const flat = { ...queueConfig, depthStep: 0 };
  * @returns The laid-out cards.
  */
 function lay(config: QueueConfig, hoveredKey?: string): QueueCard[] {
-  const hover = hoveredKey ? { key: hoveredKey, amount: 1 } : undefined;
+  const hover = hoveredKey
+    ? { at: Number(hoveredKey), atVelocity: 0, amount: 1 }
+    : undefined;
 
   return layoutQueue({ count: 20, config, position: 0, viewport, hover });
 }

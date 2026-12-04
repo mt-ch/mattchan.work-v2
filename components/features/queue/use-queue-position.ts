@@ -15,14 +15,14 @@ import { createTick, type QueueReading } from "./queue-tick";
  *
  * @param config - Queue config; read fresh each frame, so panel edits apply live.
  * @param reduced - When true the drift is off.
- * @returns The scroll position as a fractional card index, its speed in cards per second, the track's bend, the hover effect's card and amount, and the controls input drives it with.
+ * @returns The scroll position as a fractional card index, its speed in cards per second, the track's bend, the hover effect's gap centre and amount, and the controls input drives it with.
  */
 export function useQueuePosition(config: QueueConfig, reduced: boolean) {
   const [reading, setReading] = useState<QueueReading>({
     position: 0,
     speed: 0,
     bend: 0,
-    hover: { key: null, amount: 0 },
+    hover: { at: null, atVelocity: 0, amount: 0 },
   });
   const [{ core, controls, apply }] = useState(() => createCore(config));
 

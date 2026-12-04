@@ -13,16 +13,17 @@ describe("layoutQueue part hover", () => {
   const target = rest[3].key;
   const hoveredIndex = Number(target);
   /**
-   * Lays out the Queue with the target card hovered.
+   * Lays out the Queue with the gap centred on `at`.
    *
    * @param extra - Layout inputs to override.
    * @param amount - How far the effect has eased in.
+   * @param at - Fractional card index the gap is centred on.
    * @returns The laid-out cards.
    */
-  const hovered = (extra = {}, amount = 1) =>
+  const hovered = (extra = {}, amount = 1, at = hoveredIndex) =>
     layoutQueue({
       ...base,
-      hover: { key: target, amount },
+      hover: { at, atVelocity: 0, amount },
       ...extra,
     });
   /**
@@ -41,19 +42,17 @@ describe("layoutQueue part hover", () => {
   const along = (c: { x: number; y: number }) => Math.hypot(c.x, c.y);
 
   it("gives the resting layout with no hovered card or amount 0", () => {
-    expect(layoutQueue({ ...base, hover: { key: null, amount: 1 } })).toEqual(
-      rest,
-    );
+    expect(
+      layoutQueue({ ...base, hover: { at: null, atVelocity: 0, amount: 1 } }),
+    ).toEqual(rest);
     expect(hovered({}, 0)).toEqual(rest);
   });
 
-  it("changes nothing for a key that is not rendered", () => {
-    expect(layoutQueue({ ...base, hover: { key: "nope", amount: 1 } })).toEqual(
-      rest,
-    );
+  it("changes nothing for a centre that is not rendered", () => {
+    expect(hovered({}, 1, 999)).toEqual(rest);
   });
 
-  it("leaves the hovered card where it is", () => {
+  it("leaves the card at the position where it is", () => {
     const card = hovered().find((c) => c.key === target)!;
 
     expect(card).toEqual(before(target));
@@ -98,7 +97,7 @@ describe("layoutQueue part hover", () => {
     const wide = layoutQueue({
       ...base,
       config: { ...queueConfig, hoverReach: 3 },
-      hover: { key: target, amount: 1 },
+      hover: { at: hoveredIndex, atVelocity: 0, amount: 1 },
     });
     const key = `${hoveredIndex + 3}`;
 
@@ -124,7 +123,7 @@ describe("layoutQueue part hover", () => {
     const flipped = layoutQueue({
       ...base,
       config: mirror,
-      hover: { key: target, amount: 1 },
+      hover: { at: hoveredIndex, atVelocity: 0, amount: 1 },
     }).find((c) => c.key === key)!;
 
     expect(flipped.x).toBeCloseTo(-plain.x);
@@ -143,7 +142,7 @@ describe("layoutQueue part hover", () => {
     const bent = layoutQueue(input);
     const parted = layoutQueue({
       ...input,
-      hover: { key: focus.key, amount: 1 },
+      hover: { at: Number(focus.key), atVelocity: 0, amount: 1 },
     });
 
     for (const side of [1, -1]) {
@@ -155,7 +154,7 @@ describe("layoutQueue part hover", () => {
     }
   });
 
-  it("only brightens the hovered card under reduced motion", () => {
+  it("only brightens the card nearest the position under reduced motion", () => {
     hovered({ reduced: true }).forEach((card) => {
       if (card.key === target) {
         expect(card.brightness).toBeGreaterThan(1);
@@ -164,5 +163,42 @@ describe("layoutQueue part hover", () => {
         expect(card).toEqual(before(card.key));
       }
     });
+
+    const nearerNext = hovered({ reduced: true }, 1, hoveredIndex + 0.6);
+    const nextKey = `${hoveredIndex + 1}`;
+
+    expect(
+      nearerNext.find((c) => c.key === nextKey)?.brightness,
+    ).toBeGreaterThan(1);
+    expect(nearerNext.find((c) => c.key === target)).toEqual(before(target));
+  });
+
+  it("gives intermediate shifts at a fractional centre, with no jump", () => {
+    const key = `${hoveredIndex + 1}`;
+    /**
+     * How far the nearer neighbour has moved from rest at a gap centre.
+     *
+     * @param at - Fractional card index the gap is centred on.
+     * @returns The distance in px.
+     */
+    const moved = (at: number) => {
+      const card = hovered({}, 1, at).find((c) => c.key === key)!;
+      const start = before(key);
+
+      return Math.hypot(card.x - start.x, card.y - start.y);
+    };
+
+    expect(moved(hoveredIndex + 0.5)).toBeGreaterThan(0);
+    expect(moved(hoveredIndex + 0.5)).toBeLessThan(moved(hoveredIndex));
+
+    const steps: number[] = [];
+    let previous = moved(hoveredIndex);
+    for (let i = 1; i <= 10; i++) {
+      const next = moved(hoveredIndex + i / 10);
+      steps.push(Math.abs(next - previous));
+      previous = next;
+    }
+
+    expect(Math.max(...steps)).toBeLessThan(moved(hoveredIndex) / 2);
   });
 });
