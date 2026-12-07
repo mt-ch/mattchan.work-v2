@@ -90,21 +90,14 @@ test("closing after back and forward leaves no extra Landing entry", async ({
   await expect(index).toBeVisible();
 });
 
-test("the Queue stays hidden until the Index has finished closing", async ({
-  page,
-}) => {
+test("the Queue stays visible behind the Index", async ({ page }) => {
   await page.goto("/");
   const index = await openIndex(page);
   const queue = page.getByRole("heading", { name: /selected work/i });
   await expect.poll(() => projectListOpacity(page)).toBe(1);
+  expect(await queue.isVisible()).toBe(true);
 
   await index.getByRole("button", { name: "Minimize" }).click();
-  await expect(page).not.toHaveURL(/\?index/);
-
-  // Mid-close the Index is still fading out over the Queue
-  expect(await projectListOpacity(page)).toBeGreaterThan(0);
-  expect(await queue.isVisible()).toBe(false);
-
   await expect(index).toBeHidden();
   await expect(queue).toBeVisible();
 });

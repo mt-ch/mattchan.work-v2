@@ -109,7 +109,7 @@ function ExpandedCard({
   return (
     <section
       ref={ref}
-      className="flex shrink-0 flex-col overflow-hidden rounded-sm bg-foreground lg:col-span-4 lg:min-h-0 lg:overflow-y-auto"
+      className="flex shrink-0 flex-col overflow-hidden rounded-sm bg-foreground lg:col-span-3 lg:min-h-0 lg:overflow-y-auto"
     >
       <IdentityHeader name={name} headline={headline} as="h2">
         <button
@@ -163,7 +163,7 @@ export function IndexDialog({
     <dialog
       ref={dialogRef}
       aria-label="Index"
-      className="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none flex-col gap-sm overflow-y-auto bg-background p-sm open:flex lg:grid-cols-12 lg:overflow-hidden lg:p-xs lg:open:grid"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none flex-col gap-xs overflow-y-auto bg-transparent p-sm backdrop:bg-transparent open:flex lg:grid-cols-12 lg:overflow-hidden lg:p-xs lg:open:grid"
     >
       <ExpandedCard
         ref={cardRef}

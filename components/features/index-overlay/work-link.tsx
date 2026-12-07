@@ -38,12 +38,12 @@ export function WorkLink({
       href={`/work/${slug}`}
       onPointerEnter={onHover}
       onFocus={onFocus}
-      className="group flex flex-col py-xs"
+      className="group flex flex-col"
     >
-      <span className="type-mono-caption flex gap-xs text-foreground group-hover:text-muted group-focus-visible:text-muted">
+      <span className="type-mono-caption flex gap-xs px-xs py-sm text-surface group-hover:text-muted group-focus-visible:text-muted">
         <span className="text-muted">{year}</span>
         <span className="flex-1">{title}</span>
-        {disciplines ? <span className="text-muted">{disciplines}</span> : null}
+        {disciplines ? <span>{disciplines}</span> : null}
       </span>
 
       {children}

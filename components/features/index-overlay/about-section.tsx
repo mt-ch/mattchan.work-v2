@@ -60,7 +60,7 @@ export function AboutSection({ bio }: { bio: AboutBio | null }) {
   return (
     <LabelledSection
       label="About"
-      className="flex flex-col gap-sm border-t border-muted p-xs"
+      className="flex flex-col gap-md border-t border-grey-light p-xs"
     >
       <div className="type-mono-caption flex flex-col gap-xs text-surface">
         <PortableText value={bio} components={components} />

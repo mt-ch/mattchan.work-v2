@@ -23,7 +23,7 @@ export function IdentityHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-xs p-xs">
+    <div className="flex h-12 items-start justify-between gap-xs p-xs">
       <div className="flex flex-col">
         <Heading className="type-mono-caption text-surface">{name}</Heading>
         <p className="type-mono-caption whitespace-pre-line text-muted">

@@ -20,12 +20,11 @@ export function ProjectPanel({
   index: IndexMotion;
 }) {
   return (
-    <LabelledSection
-      label="Work"
-      as="h2"
-      className="flex flex-col gap-xs rounded-sm bg-surface p-xs lg:col-span-8 lg:min-h-0 lg:overflow-y-auto"
-    >
+    <div className="flex flex-col rounded-sm bg-foreground lg:col-span-9 lg:min-h-0 lg:overflow-y-auto">
+      <div className="h-12 p-xs">
+        <h2 className="type-mono-caption text-muted">Work</h2>
+      </div>
       <ProjectList rows={rows} index={index} />
-    </LabelledSection>
+    </div>
   );
 }

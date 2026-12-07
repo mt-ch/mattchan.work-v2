@@ -46,9 +46,9 @@ type IndexLandingProps = {
 
 /**
  * The Landing's contents: the Identity card, the overlay captions and the
- * Queue, plus the Index the card expands into. While the Index is on screen,
- * through its close motion, the Queue is hidden and paused and the
- * availability caption is hidden.
+ * Queue, plus the Index the card expands into. The Landing stays visible
+ * behind the Index; while the Index is on screen, through its close motion,
+ * the Queue's motion and videos are paused.
  *
  * @param props.about - The About record, or null when none exists yet.
  * @param props.view - The Index's display data.
@@ -78,14 +78,8 @@ export function IndexLanding({
         <AboutIdentity about={about} onExpand={openIndex} expandRef={trigger} />
       </div>
 
-      <LandingOverlay
-        availability={about?.availability}
-        hideAvailability={shown}
-      />
-      {/* contents keeps the fixed Queue out of the Landing's grid */}
-      <div className={shown ? "invisible contents" : "contents"}>
-        <Queue pieces={pieces} heading={heading} paused={shown} />
-      </div>
+      <LandingOverlay availability={about?.availability} />
+      <Queue pieces={pieces} heading={heading} paused={shown} />
 
       <IndexDialog
         motion={motion}

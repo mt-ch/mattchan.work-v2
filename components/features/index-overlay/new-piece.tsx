@@ -19,7 +19,7 @@ export function NewPiece({ piece }: { piece: NewPieceView }) {
   return (
     <LabelledSection
       label="New"
-      className="flex flex-col gap-xs border-t border-muted p-xs lg:mt-auto"
+      className="flex flex-col gap-md border-t border-grey-light p-xs lg:mt-auto"
     >
       <Link
         href={`/work/${piece.slug}`}
@@ -28,7 +28,7 @@ export function NewPiece({ piece }: { piece: NewPieceView }) {
         <IndexMedia
           image={piece.image}
           videoUrl={piece.videoUrl}
-          ratio={piece.orientation === "portrait" ? "portrait" : "wide"}
+          ratio="square"
           sizes="(min-width: 1024px) 33vw, 100vw"
         />
 

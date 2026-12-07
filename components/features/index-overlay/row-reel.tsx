@@ -24,11 +24,9 @@ export function RowReel({
   if (!rendered) return null;
 
   return (
-    <div ref={wrapper} className="overflow-hidden">
+    <div ref={wrapper} className="overflow-hidden pb-sm">
       {/* Padding, not the link's gap, so the space closes with the row */}
-      <div className="pt-xs">
-        <Reel frames={frames} />
-      </div>
+      <Reel frames={frames} />
     </div>
   );
 }

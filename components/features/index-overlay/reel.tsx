@@ -26,11 +26,11 @@ export function Reel({ frames }: { frames: ReelFrame[] }) {
       ref={reel}
       aria-hidden
       data-reel
-      className="flex h-40 overflow-x-auto overscroll-x-contain"
+      className="flex h-64 scrollbar-none overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden"
     >
       {Array.from({ length: copies }, (_, copy) => (
         // Trailing padding stands in for the gap to the next copy
-        <div key={copy} className="flex h-full shrink-0 gap-2xs pr-2xs">
+        <div key={copy} className="flex h-full shrink-0 gap-xs pr-xs">
           {frames.map((frame) => (
             <IndexMedia
               key={frame.key}

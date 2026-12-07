@@ -29,7 +29,10 @@ function ProjectListRow({
   onEnter: (key: string, by: ReelCycleInput) => void;
 }) {
   return (
-    <li data-open={isOpen} className="border-b border-muted/30">
+    <li
+      data-open={isOpen}
+      className="border-b border-grey-light first:border-t"
+    >
       <WorkLink
         slug={row.slug}
         title={row.title}
