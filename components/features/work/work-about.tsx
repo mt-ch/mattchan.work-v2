@@ -13,7 +13,7 @@ export function WorkAbout({ summary }: { summary: string }) {
       aria-label="About"
       className="flex h-full flex-col gap-md border-b border-grey-light p-xs lg:flex-1"
     >
-      <p className="type-mono-caption text-muted">About</p>
+      <p className="type-mono-caption text-muted">ABOUT</p>
       <p className="type-mono-caption text-surface">{summary}</p>
     </section>
   );

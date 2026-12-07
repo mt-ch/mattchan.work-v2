@@ -56,6 +56,7 @@ const nextProject: NextProject = {
   coverVideoUrl: null,
   order: null,
   seo: null,
+  story: null,
 };
 
 describe("WorkSidebar", () => {
