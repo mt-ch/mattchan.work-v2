@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reelConfig } from "./config";
 import type { IndexMotion } from "./index-phase";
 import type { ProjectRow } from "./index-view";
+import { indexMotionConfig } from "./motion-config";
 import type { ReelFrame } from "./reel-frames";
 import { useReelCycle } from "./use-reel-cycle";
 
@@ -20,6 +21,9 @@ const OPEN: IndexMotion = { shown: true, settled: true, heldOpen: true };
 
 /** The dwell, in ms. */
 const DWELL = reelConfig.dwellMs;
+
+/** The hover intent dwell, in ms. */
+const INTENT = indexMotionConfig.rows.hoverIntentMs;
 
 /** Callbacks of the IntersectionObservers the hook created. */
 let observers: IntersectionObserverCallback[] = [];
@@ -195,5 +199,63 @@ describe("useReelCycle auto-cycle", () => {
     report(false);
     wait(DWELL * 2);
     expect(result.current.open).toBe("c");
+  });
+});
+
+describe("useReelCycle hover intent", () => {
+  it("opens a hovered row only after the intent dwell", () => {
+    const { result } = renderCycle();
+
+    act(() => result.current.enter("c", "pointer"));
+    wait(INTENT - 1);
+    expect(result.current.open).toBe("a");
+    wait(1);
+    expect(result.current.open).toBe("c");
+  });
+
+  it("opens nothing when the pointer leaves before the intent dwell", () => {
+    const { result } = renderCycle();
+
+    act(() => result.current.enter("c", "pointer"));
+    wait(INTENT - 1);
+    act(() => result.current.leave("pointer"));
+    wait(INTENT);
+    expect(result.current.open).toBe("a");
+  });
+
+  it("opens only the last row hovered when brushing past others", () => {
+    const { result } = renderCycle();
+
+    act(() => result.current.enter("c", "pointer"));
+    wait(INTENT - 1);
+    act(() => result.current.enter("d", "pointer"));
+    wait(INTENT - 1);
+    expect(result.current.open).toBe("a");
+    wait(1);
+    expect(result.current.open).toBe("d");
+  });
+
+  it("keeps cycling while the pointer passes over before the intent dwell", () => {
+    const { result } = renderCycle();
+
+    wait(DWELL - INTENT / 2);
+    act(() => result.current.enter("d", "pointer"));
+    wait(INTENT / 2);
+    expect(result.current.open).toBe("c");
+  });
+
+  it("opens a focused row straight away", () => {
+    const { result } = renderCycle();
+
+    act(() => result.current.enter("c", "focus"));
+    expect(result.current.open).toBe("c");
+  });
+
+  it("names the next row and the hovered row for preloading", () => {
+    const { result } = renderCycle();
+    expect(result.current.preload).toEqual(["c"]);
+
+    act(() => result.current.enter("d", "pointer"));
+    expect(result.current.preload).toEqual(["c", "d"]);
   });
 });

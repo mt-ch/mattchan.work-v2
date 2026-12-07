@@ -82,7 +82,7 @@ export function isReelCyclePaused(state: ReelCycle): boolean {
  * @param openable - Keys of the rows that can open, in list order; not empty.
  * @returns Key of the next row to open.
  */
-function nextOpenable(open: string | null, openable: readonly string[]) {
+export function nextOpenable(open: string | null, openable: readonly string[]) {
   const at = open === null ? -1 : openable.indexOf(open);
 
   return openable[(at + 1) % openable.length];
