@@ -4,7 +4,7 @@ The Index (see `GLOSSARY.md`) is an opaque overlay on the Landing, opened by the
 
 - **State lives in an `?index` search parameter.** Opening the Index pushes a history entry with `?index`; closing it removes the parameter. Links to `/?index` load with the Index open, and the back button closes it.
 - **The Queue stays mounted.** While the Index is open the Queue is hidden and its motion paused, then resumes as it was when the Index closes.
-- **Only the open state is in the URL.** The discipline filter and the Preview's hovered Project are local state.
+- **Only the open state is in the URL.** Which Project list row is open, and where its Reel has scrolled to, are local state; reopening the Index starts again from the first Project.
 
 ## Considered Options
 

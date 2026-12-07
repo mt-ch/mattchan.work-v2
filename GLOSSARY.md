@@ -56,16 +56,20 @@ The collapsed card at the top-left of the Landing holding the site owner's name,
 _Avoid_: Profile card, header, about card
 
 **Index**:
-The overlay on the Landing that the Identity card expands into, holding the expanded card, the Preview and the Project list (see ADR 0014). An overlay, not a page.
+The overlay on the Landing that the Identity card expands into, holding the expanded card (with the About bio and the New piece) and the Project list (see ADR 0014). An overlay, not a page.
 _Avoid_: Drawer, modal, menu, about page
 
 **Project list**:
-The text list of every Project inside the Index, one row per Project linking to its Work page, narrowable by discipline.
-_Avoid_: Feed, archive, project index
+The list of every Project inside the Index, headed "Work", one row per Project linking to its Work page. One row at a time is open, showing that Project's Reel; the open row moves on by itself in a loop, and hovering or focusing a row opens it instead.
+_Avoid_: Feed, archive, project index, accordion
 
-**Preview**:
-The area beside the Project list in the Index that shows the About bio at rest and the hovered or focused Project otherwise.
-_Avoid_: Hover card, detail panel, spotlight
+**Reel**:
+The horizontal strip of a Project's story images that scrolls by itself inside its open Project list row.
+_Avoid_: Carousel, gallery, marquee
+
+**New piece**:
+The single Playground piece shown at the foot of the expanded Identity card, chosen in About or, when none is chosen, the first Playground piece.
+_Avoid_: Latest post, featured, spotlight
 
 **Work page**:
 A Project's detail page. Pertemps is the template.
