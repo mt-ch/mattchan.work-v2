@@ -2,11 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 // Local modules
-import {
-  hoverAnotherOpenableRow,
-  openIndex,
-  projectRows,
-} from "./index-helpers";
+import { openIndex } from "./index-helpers";
 
 test("clicking the Identity card opens the Index and adds ?index", async ({
   page,
@@ -65,59 +61,7 @@ test("a Project list row goes to its Work page", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
 
-test("the first row with images is open, and hovering another opens it instead", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const index = await openIndex(page);
-  const { open } = projectRows(index);
-  test.skip((await open.count()) === 0, "Needs a Project with story images");
-
-  await expect(open).toHaveCount(1);
-  await expect(open.locator("[data-reel]")).toBeVisible();
-  const first = await open.textContent();
-
-  const next = await hoverAnotherOpenableRow(index);
-  test.skip(next === null, "Needs two Projects with story images");
-
-  await expect(open).toHaveCount(1);
-  await expect(open).not.toHaveText(first ?? "");
-});
-
-test("clicking a row's Reel goes to its Work page", async ({ page }) => {
-  await page.goto("/?index");
-  const index = page.getByRole("dialog", { name: "Index" });
-  await expect(index).toBeVisible();
-  const { open } = projectRows(index);
-  test.skip((await open.count()) === 0, "Needs a Project with story images");
-
-  const href = await open.getByRole("link").getAttribute("href");
-  await open.locator("[data-reel]").click();
-
-  await expect(page).toHaveURL(new RegExp(`${href}$`));
-});
-
-test("reopening the Index starts from the first row again", async ({
-  page,
-}) => {
-  await page.goto("/");
-  let index = await openIndex(page);
-  const { open } = projectRows(index);
-  test.skip((await open.count()) === 0, "Needs a Project with story images");
-  const first = await open.textContent();
-  test.skip(
-    (await hoverAnotherOpenableRow(index)) === null,
-    "Needs two Projects with story images",
-  );
-
-  await page.keyboard.press("Escape");
-  await expect(index).toBeHidden();
-  index = await openIndex(page);
-
-  await expect(projectRows(index).open).toHaveText(first ?? "");
-});
-
-test("the Index holds only the card header and the Work list", async ({
+test("the Index holds the card and the Work list, with no Preview", async ({
   page,
 }) => {
   await page.goto("/?index");
@@ -127,9 +71,34 @@ test("the Index holds only the card header and the Work list", async ({
   await expect(index.getByRole("heading", { name: "Work" })).toBeVisible();
   await expect(index.getByRole("region", { name: "Preview" })).toHaveCount(0);
   await expect(index.getByRole("list", { name: "Disciplines" })).toHaveCount(0);
-  await expect(
-    index.getByRole("link", { name: /email|résumé|resume/i }),
-  ).toHaveCount(0);
+  await expect(index.getByRole("link", { name: /résumé|resume/i })).toHaveCount(
+    0,
+  );
+});
+
+test("the expanded card shows About with the bio's links", async ({ page }) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  await expect(index).toBeVisible();
+  const about = index.getByRole("region", { name: "About" });
+  test.skip((await about.count()) === 0, "Needs an About bio in Sanity");
+
+  // About sits below the card header
+  const minimize = await index
+    .getByRole("button", { name: "Minimize" })
+    .boundingBox();
+  const aboutBox = await about.boundingBox();
+  if (!minimize || !aboutBox) throw new Error("Card or About not laid out");
+  expect(minimize.y + minimize.height).toBeLessThanOrEqual(aboutBox.y);
+
+  // Every link written in the bio has a working href, red and underlined
+  const links = about.getByRole("link");
+  test.skip((await links.count()) === 0, "Needs links in the About bio");
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute("href", /^(https?:|mailto:)/);
+    await expect(link).toHaveCSS("text-decoration-line", "underline");
+    await expect(link).toHaveCSS("color", "rgb(255, 63, 11)");
+  }
 });
 
 test("a Work row shows the year, then the title, then the disciplines", async ({
@@ -142,6 +111,42 @@ test("a Work row shows the year, then the title, then the disciplines", async ({
   test.skip((await rows.count()) === 0, "Needs Projects in Sanity");
 
   await expect(rows.first()).toHaveAccessibleName(/^(\d{4}|Ongoing) \S/);
+});
+
+test("the New piece links to its Project's Work page", async ({ page }) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  await expect(index).toBeVisible();
+  const section = index.getByRole("region", { name: "New" });
+  test.skip((await section.count()) === 0, "Needs Playground pieces in Sanity");
+
+  const link = section.getByRole("link");
+  await expect(link).toHaveAccessibleName(/^(\d{4}|Ongoing) \S/);
+  await expect(link).toHaveAttribute("href", /^\/work\/[^/]+$/);
+
+  const href = await link.getAttribute("href");
+  await link.click();
+
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+});
+
+test("the New piece sits at the foot of the expanded card", async ({
+  page,
+}) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  await expect(index).toBeVisible();
+  const section = index.getByRole("region", { name: "New" });
+  test.skip((await section.count()) === 0, "Needs Playground pieces in Sanity");
+
+  const work = await index.getByRole("region", { name: "Work" }).boundingBox();
+  const newBox = await section.boundingBox();
+  if (!work || !newBox) throw new Error("New or Work not laid out");
+
+  // The card fills the column, so New ends where the Work panel does
+  expect(
+    Math.abs(newBox.y + newBox.height - (work.y + work.height)),
+  ).toBeLessThan(2);
 });
 
 test.describe("on a mobile viewport", () => {
@@ -174,6 +179,22 @@ test.describe("on a mobile viewport", () => {
     expect(minimize.x + minimize.width).toBeGreaterThan(
       list.x + list.width - 40,
     );
+  });
+
+  test("About shows in the card, above Work", async ({ page }) => {
+    await page.goto("/");
+    const index = await openIndex(page);
+    const about = index.getByRole("region", { name: "About" });
+    test.skip((await about.count()) === 0, "Needs an About bio in Sanity");
+
+    await expect(about).toBeVisible();
+    const aboutBox = await about.boundingBox();
+    const list = await index
+      .getByRole("region", { name: "Work" })
+      .boundingBox();
+    if (!aboutBox || !list) throw new Error("About or Work not laid out");
+
+    expect(aboutBox.y + aboutBox.height).toBeLessThanOrEqual(list.y);
   });
 
   test("Minimize closes the Index", async ({ page }) => {

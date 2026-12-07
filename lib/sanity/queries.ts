@@ -113,6 +113,7 @@ export const aboutQuery = defineQuery(`
     name,
     headline,
     bio,
+    "newPieceId": newPiece._ref,
     availability {
       status,
       isAvailable
@@ -151,6 +152,7 @@ export const playgroundPiecesQuery = defineQuery(`
     orientation,
     caption,
     "projectTitle": project->title,
-    "projectSlug": project->slug.current
+    "projectSlug": project->slug.current,
+    "projectDateCompleted": project->dateCompleted
   }
 `);

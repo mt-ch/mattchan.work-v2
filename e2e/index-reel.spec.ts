@@ -1,0 +1,61 @@
+// Third-party libraries
+import { expect, test } from "@playwright/test";
+
+// Local modules
+import {
+  hoverAnotherOpenableRow,
+  openIndex,
+  projectRows,
+} from "./index-helpers";
+
+test("the first row with images is open, and hovering another opens it instead", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const index = await openIndex(page);
+  const { open } = projectRows(index);
+  test.skip((await open.count()) === 0, "Needs a Project with story images");
+
+  await expect(open).toHaveCount(1);
+  await expect(open.locator("[data-reel]")).toBeVisible();
+  const first = await open.textContent();
+
+  const next = await hoverAnotherOpenableRow(index);
+  test.skip(next === null, "Needs two Projects with story images");
+
+  await expect(open).toHaveCount(1);
+  await expect(open).not.toHaveText(first ?? "");
+});
+
+test("clicking a row's Reel goes to its Work page", async ({ page }) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  await expect(index).toBeVisible();
+  const { open } = projectRows(index);
+  test.skip((await open.count()) === 0, "Needs a Project with story images");
+
+  const href = await open.getByRole("link").getAttribute("href");
+  await open.locator("[data-reel]").click();
+
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+});
+
+test("reopening the Index starts from the first row again", async ({
+  page,
+}) => {
+  await page.goto("/");
+  let index = await openIndex(page);
+  const { open } = projectRows(index);
+  test.skip((await open.count()) === 0, "Needs a Project with story images");
+  const first = await open.textContent();
+  test.skip(
+    (await hoverAnotherOpenableRow(index)) === null,
+    "Needs two Projects with story images",
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(index).toBeHidden();
+  index = await openIndex(page);
+
+  await expect(projectRows(index).open).toHaveText(first ?? "");
+});

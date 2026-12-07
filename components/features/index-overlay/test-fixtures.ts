@@ -1,8 +1,15 @@
 // Shared modules
-import type { AboutQueryResult, ProjectsQueryResult } from "@/sanity.types";
+import type {
+  AboutQueryResult,
+  PlaygroundPiecesQueryResult,
+  ProjectsQueryResult,
+} from "@/sanity.types";
 
 /** One Project as the Projects query returns it. */
 export type ProjectDoc = ProjectsQueryResult[number];
+
+/** One Playground piece as the Playground pieces query returns it. */
+export type PieceDoc = PlaygroundPiecesQueryResult[number];
 
 /**
  * Builds a dated Project with a slug, for overriding per test.
@@ -127,6 +134,7 @@ export const about = (
   name: "Matt Chan",
   headline: null,
   bio: null,
+  newPieceId: null,
   availability: null,
   resumeUrl: null,
   email: null,
@@ -137,5 +145,28 @@ export const about = (
   titleTemplate: null,
   defaultMetaDescription: null,
   defaultOgImage: null,
+  ...over,
+});
+
+/**
+ * Builds a portrait image Playground piece of a dated Project, for overriding
+ * per test.
+ *
+ * @param over - Fields to replace.
+ * @returns The Playground piece.
+ */
+export const piece = (over: Partial<PieceDoc> = {}): PieceDoc => ({
+  _id: "piece1",
+  image: {
+    _type: "image",
+    asset: { _ref: "image-piece1-800x1000-jpg", _type: "reference" },
+    metadata: { lqip: "data:image/jpeg;base64,x" },
+  },
+  videoUrl: null,
+  orientation: "portrait",
+  caption: null,
+  projectTitle: "Pertemps",
+  projectSlug: "pertemps",
+  projectDateCompleted: "2024-05-01",
   ...over,
 });

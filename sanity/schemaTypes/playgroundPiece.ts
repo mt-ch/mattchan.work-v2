@@ -52,7 +52,8 @@ export const playgroundPiece = defineType({
     defineField({
       name: "caption",
       title: "Caption",
-      description: "Optional. Not shown on the canvas yet.",
+      description:
+        "Optional. Labels the piece when it is the New piece in the expanded Identity card. Not shown in the Queue.",
       type: "text",
       rows: 3,
     }),
