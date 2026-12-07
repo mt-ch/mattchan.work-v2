@@ -8,7 +8,7 @@ import { DisciplineFilter } from "./discipline-filter";
 import { filterRows, type IndexView } from "./index-view";
 import type { OwnerDetails } from "./owner-details";
 import { OwnerDetailsList } from "./owner-details-list";
-import { ProjectList } from "./project-list";
+import { ProjectPanel } from "./project-panel";
 
 /**
  * Shows the dialog as modal while open, which traps focus and makes the page
@@ -95,9 +95,9 @@ function ExpandedCard({
 
 /**
  * The Index: an opaque overlay on the Landing holding the expanded Identity
- * card on the left and the Project list on the right, which scrolls in its
- * own column. Below lg it is one full-screen sheet that stacks the card above
- * the Project list in a single scroll.
+ * card on the left and, on the right, the Preview beside the Project list,
+ * which scrolls in its own column. Below lg it is one full-screen sheet that
+ * stacks the card above the Project list in a single scroll, with no Preview.
  *
  * @param props.open - Whether the Index is open.
  * @param props.onClose - Closes the Index (Minimize, Esc).
@@ -142,12 +142,7 @@ export function IndexDialog({
         />
       </ExpandedCard>
 
-      <section
-        aria-label="Project list"
-        className="rounded-sm bg-surface p-xs lg:col-span-8 lg:min-h-0 lg:overflow-y-auto"
-      >
-        <ProjectList rows={filterRows(view.rows, discipline)} />
-      </section>
+      <ProjectPanel view={view} rows={filterRows(view.rows, discipline)} />
     </dialog>
   );
 }

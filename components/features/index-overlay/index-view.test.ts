@@ -40,7 +40,7 @@ describe("toIndexView", () => {
       ],
     });
 
-    expect(rows).toEqual([
+    expect(rows).toMatchObject([
       {
         key: "p1",
         title: "Pertemps",

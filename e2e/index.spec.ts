@@ -78,6 +78,30 @@ test("a Project list row goes to its Work page", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
 
+test("hovering or focusing a Project list row shows it in the Preview", async ({
+  page,
+}) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  const preview = index.getByRole("region", { name: "Preview" });
+  const rows = index.getByRole("list", { name: "Projects" }).getByRole("link");
+  await expect(index).toBeVisible();
+  test.skip((await rows.count()) === 0, "Needs Projects in Sanity");
+
+  // Hover swaps the bio for the Project; leaving the list brings it back
+  const first = rows.first();
+  const title = (await first.locator("span").first().textContent()) ?? "";
+  await first.hover();
+  await expect(preview.getByRole("article", { name: title })).toBeVisible();
+
+  await index.getByRole("button", { name: "Minimize" }).hover();
+  await expect(preview.getByRole("article")).toBeHidden();
+
+  // Focus does the same for keyboard users
+  await first.focus();
+  await expect(preview.getByRole("article", { name: title })).toBeVisible();
+});
+
 test("a discipline filters the Project list and clicking it again clears it", async ({
   page,
 }) => {
