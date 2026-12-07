@@ -75,4 +75,7 @@ test("work page shows the project title and a BACK link home", async ({
     "href",
     "/",
   );
+  await expect(
+    page.getByRole("link", { name: /NEXT UP \[SCROLL\]/ }),
+  ).toHaveAttribute("href", /\/work\//);
 });
