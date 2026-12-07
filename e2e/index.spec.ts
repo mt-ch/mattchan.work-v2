@@ -61,7 +61,7 @@ test("a Project list row goes to its Work page", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
 
-test("the Index holds only the card header and the Work list", async ({
+test("the Index holds the card and the Work list, with no Preview", async ({
   page,
 }) => {
   await page.goto("/?index");
@@ -71,9 +71,34 @@ test("the Index holds only the card header and the Work list", async ({
   await expect(index.getByRole("heading", { name: "Work" })).toBeVisible();
   await expect(index.getByRole("region", { name: "Preview" })).toHaveCount(0);
   await expect(index.getByRole("list", { name: "Disciplines" })).toHaveCount(0);
-  await expect(
-    index.getByRole("link", { name: /email|résumé|resume/i }),
-  ).toHaveCount(0);
+  await expect(index.getByRole("link", { name: /résumé|resume/i })).toHaveCount(
+    0,
+  );
+});
+
+test("the expanded card shows About with the bio's links", async ({ page }) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  await expect(index).toBeVisible();
+  const about = index.getByRole("region", { name: "About" });
+  test.skip((await about.count()) === 0, "Needs an About bio in Sanity");
+
+  // About sits below the card header
+  const minimize = await index
+    .getByRole("button", { name: "Minimize" })
+    .boundingBox();
+  const aboutBox = await about.boundingBox();
+  if (!minimize || !aboutBox) throw new Error("Card or About not laid out");
+  expect(minimize.y + minimize.height).toBeLessThanOrEqual(aboutBox.y);
+
+  // Every link written in the bio has a working href, red and underlined
+  const links = about.getByRole("link");
+  test.skip((await links.count()) === 0, "Needs links in the About bio");
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute("href", /^(https?:|mailto:)/);
+    await expect(link).toHaveCSS("text-decoration-line", "underline");
+    await expect(link).toHaveCSS("color", "rgb(255, 63, 11)");
+  }
 });
 
 test("a Work row shows the year, then the title, then the disciplines", async ({
@@ -118,6 +143,22 @@ test.describe("on a mobile viewport", () => {
     expect(minimize.x + minimize.width).toBeGreaterThan(
       list.x + list.width - 40,
     );
+  });
+
+  test("About shows in the card, above Work", async ({ page }) => {
+    await page.goto("/");
+    const index = await openIndex(page);
+    const about = index.getByRole("region", { name: "About" });
+    test.skip((await about.count()) === 0, "Needs an About bio in Sanity");
+
+    await expect(about).toBeVisible();
+    const aboutBox = await about.boundingBox();
+    const list = await index
+      .getByRole("region", { name: "Work" })
+      .boundingBox();
+    if (!aboutBox || !list) throw new Error("About or Work not laid out");
+
+    expect(aboutBox.y + aboutBox.height).toBeLessThanOrEqual(list.y);
   });
 
   test("Minimize closes the Index", async ({ page }) => {

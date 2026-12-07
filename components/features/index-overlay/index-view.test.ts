@@ -96,4 +96,25 @@ describe("toIndexView", () => {
 
     expect(view).toMatchObject({ name: "", headline: "" });
   });
+
+  it("passes the About bio through for the About section", () => {
+    const bio = [
+      {
+        _type: "block" as const,
+        _key: "b1",
+        children: [{ _type: "span" as const, _key: "s1", text: "Hello." }],
+      },
+    ];
+
+    const view = toIndexView({ about: about({ bio }), projects: [] });
+
+    expect(view.bio).toEqual(bio);
+  });
+
+  it("has no bio when About has none, so the About section hides", () => {
+    expect(toIndexView({ about: null, projects: [] }).bio).toBeNull();
+    expect(
+      toIndexView({ about: about({ bio: [] }), projects: [] }).bio,
+    ).toBeNull();
+  });
 });

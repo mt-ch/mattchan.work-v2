@@ -7,7 +7,8 @@ import { useEffect, useLayoutEffect, type Ref, type RefObject } from "react";
 import { IdentityHeader } from "@/components/layout/identity-header";
 
 // Local modules
-import type { IndexView } from "./index-view";
+import { AboutSection } from "./about-section";
+import type { AboutBio, IndexView } from "./index-view";
 import { ProjectPanel } from "./project-panel";
 
 /**
@@ -72,11 +73,12 @@ function useModalDialog(
 }
 
 /**
- * The expanded Identity card, the Index's left panel: for now just its header.
+ * The expanded Identity card, the Index's left panel: its header, then About.
  *
  * @param props.ref - Ref to the card, which the open motion grows.
  * @param props.name - The owner's name.
  * @param props.headline - What the owner does.
+ * @param props.bio - The About bio, or null to hide About.
  * @param props.onMinimize - Closes the Index.
  * @returns The expanded card.
  */
@@ -84,11 +86,13 @@ function ExpandedCard({
   ref,
   name,
   headline,
+  bio,
   onMinimize,
 }: {
   ref: Ref<HTMLElement>;
   name: string;
   headline: string;
+  bio: AboutBio | null;
   onMinimize: () => void;
 }) {
   return (
@@ -105,6 +109,8 @@ function ExpandedCard({
           Minimize
         </button>
       </IdentityHeader>
+
+      <AboutSection bio={bio} />
     </section>
   );
 }
@@ -150,6 +156,7 @@ export function IndexDialog({
         ref={cardRef}
         name={view.name}
         headline={view.headline}
+        bio={view.bio}
         onMinimize={onClose}
       />
 
