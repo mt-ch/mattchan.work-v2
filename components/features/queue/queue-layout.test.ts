@@ -81,7 +81,7 @@ describe("layoutQueue", () => {
     expect(focus(2.6)).toBe(3);
   });
 
-  it("fans far cards to the top-right and shrinks and fades them", () => {
+  it("fans far cards to the top-right and shrinks them", () => {
     const cards = layoutQueue(base);
     const far = cards.filter((c) => c.pieceIndex > 0 && c.pieceIndex < 10);
 
@@ -89,12 +89,19 @@ describe("layoutQueue", () => {
       expect(card.x).toBeGreaterThan(0);
       expect(card.y).toBeLessThan(0);
       expect(card.scale).toBeLessThan(1);
-      expect(card.opacity).toBeLessThan(1);
     }
     const [a, b] = [1, 2].map((i) => cards.find((c) => c.pieceIndex === i)!);
     expect(b.scale).toBeLessThan(a.scale);
-    expect(b.opacity).toBeLessThan(a.opacity);
     expect(b.z).toBeLessThan(a.z);
+  });
+
+  it("fades far cards when the config sets a fade falloff", () => {
+    const config = { ...queueConfig, fadeFalloff: 0.01 };
+    const cards = layoutQueue({ ...base, config });
+    const [a, b] = [1, 2].map((i) => cards.find((c) => c.pieceIndex === i)!);
+
+    expect(a.opacity).toBeLessThan(1);
+    expect(b.opacity).toBeLessThan(a.opacity);
   });
 
   it("never lets scale drop below the minimum or opacity below zero", () => {

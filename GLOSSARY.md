@@ -31,6 +31,10 @@ _Avoid_: Tile, column
 **Landing**:
 The single-page overview at `/`, made of sections designed in Figma.
 
+**Landing overlay**:
+The captions laid over the Queue around the Landing's edges, keeping clear of the bottom-left and top-right corners the Queue's diagonal runs through: the identity card (with availability) top-left, the focused or hovered piece's caption and counter in the middle row, and socials bottom-right.
+_Avoid_: HUD, layover
+
 **Queue**:
 The diagonal fan of uniform 4:5 cards on the Landing, one card per Playground piece in Sanity order, wrapping by modulo. Cards further from the focus card are smaller, fainter and angled.
 _Avoid_: Tile (a Queue item is a card), carousel, stream
@@ -48,7 +52,7 @@ The elbow the Queue's track takes at the focus card while the visitor scrolls; s
 _Avoid_: Wave, curve
 
 **Playground piece**:
-A single image or video shown in the Queue, with its orientation (portrait 4:5 or landscape 3:2) and the Project it belongs to. Its own document in Sanity, and the only source of Queue content. The Playground canvas it was first made for has been removed (see ADR 0011), but the document type keeps its name.
+A single image or video shown in the Queue, with its orientation (portrait 4:5 or landscape 3:2), the Project it belongs to and an optional one-line caption shown on the Landing overlay. Its own document in Sanity, and the only source of Queue content. The Playground canvas it was first made for has been removed (see ADR 0011), but the document type keeps its name.
 _Avoid_: Tile, Card (a card is how a piece appears in the Queue)
 
 **Work page**:

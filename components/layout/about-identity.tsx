@@ -11,11 +11,18 @@ import { IdentityCard } from "./identity-card";
  * @returns The identity card.
  */
 export function AboutIdentity({ about }: { about: AboutQueryResult }) {
+  const status = about?.availability?.status;
+
   return (
     <IdentityCard
       name={about?.name ?? ""}
       headline={about?.headline ?? ""}
       email={about?.email ?? ""}
+      availability={
+        status
+          ? { status, isAvailable: about?.availability?.isAvailable ?? false }
+          : null
+      }
     />
   );
 }

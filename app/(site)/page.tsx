@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * The Landing page at `/`: the Queue, a diagonal fan of cards from Playground
- * pieces.
+ * pieces, with the Landing overlay's captions around it.
  *
  * @returns The Landing page.
  */
@@ -52,12 +52,12 @@ export default async function HomePage() {
   const name = about?.siteName ?? about?.name;
 
   return (
-    <main className="flex min-h-screen grid-rows-2 flex-col justify-between p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:p-xs">
-      <div className="relative z-10 col-span-12 flex flex-col gap-4xl lg:top-0 lg:col-span-4 lg:shrink-0">
+    <main className="flex min-h-screen grid-rows-2 flex-col gap-xs p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:p-xs">
+      <div className="relative z-10 col-span-12 flex flex-col gap-4xl lg:col-span-4 lg:row-start-1">
         <AboutIdentity about={about} />
       </div>
 
-      <LandingOverlay availability={about?.availability} />
+      <LandingOverlay about={about} />
       <Queue
         pieces={pieces}
         heading={name ? `${name}: selected work` : "Selected work"}

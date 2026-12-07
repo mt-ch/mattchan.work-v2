@@ -17,8 +17,10 @@ export type Piece = {
   blurDataURL?: string;
   /** Muted looping video; `src` is its poster. */
   videoSrc?: string;
-  /** Plain-text caption, kept for the future click-into view; the Queue does not show it. */
+  /** Short line describing the piece, shown on the Landing overlay while its card is focused or hovered. */
   caption?: string;
+  /** The owning Project's disciplines; the overlay falls back to them when there is no caption. */
+  disciplines?: string[];
 };
 
 type ImageSource = {
@@ -29,8 +31,7 @@ type ImageSource = {
 /**
  * Builds a piece from an image, and optionally the video it is the poster of.
  *
- * @param project - Identity of the owning Project.
- * @param image - The image or poster.
+ * @param project - Identity of the owning Project, and its disciplines.
  * @param media.image - The image or poster.
  * @param media.orientation - The card shape.
  * @param media.videoSrc - Video URL, if the piece is a video.
@@ -39,7 +40,7 @@ type ImageSource = {
  * @returns The piece, or nothing when the image has no asset.
  */
 function toPiece(
-  project: { slug: string; title: string },
+  project: { slug: string; title: string; disciplines?: string[] },
   media: {
     image: ImageSource | null | undefined;
     orientation: Orientation;
@@ -83,7 +84,11 @@ export function toPlaygroundPieces(
 ): Piece[] {
   return docs.flatMap((doc) => {
     if (!doc.projectTitle || !doc.projectSlug || !doc.orientation) return [];
-    const id = { slug: doc.projectSlug, title: doc.projectTitle };
+    const id = {
+      slug: doc.projectSlug,
+      title: doc.projectTitle,
+      disciplines: doc.projectDisciplines ?? undefined,
+    };
 
     return toPiece(
       id,

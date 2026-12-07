@@ -52,9 +52,13 @@ export const playgroundPiece = defineType({
     defineField({
       name: "caption",
       title: "Caption",
-      description: "Optional. Not shown on the canvas yet.",
-      type: "text",
-      rows: 3,
+      description:
+        'Optional. A short line on the Landing while this card is focused or hovered, e.g. "Booking flow, mobile". Without one, the Project\'s title and disciplines show.',
+      type: "string",
+      validation: (rule) =>
+        rule
+          .max(40)
+          .warning("Keep it under 40 characters so it fits on one line."),
     }),
   ],
   preview: {
