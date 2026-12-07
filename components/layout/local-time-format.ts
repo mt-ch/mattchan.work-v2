@@ -1,7 +1,7 @@
 /** IANA timezone the owner's local time is shown in. */
 export const OWNER_TIME_ZONE = "Europe/London";
 
-/** Where the owner is based, shown top-middle on the Landing overlay. */
+/** Where the owner is based, e.g. to show beside the local time. */
 export const OWNER_LOCATION = "London, UK";
 
 /**

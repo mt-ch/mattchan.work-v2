@@ -9,7 +9,7 @@ const CAPTION =
 
 /**
  * The Landing overlay's middle row: the described piece's caption on the
- * left and its counter on the right. It follows the hovered card, otherwise
+ * left, and on the right its counter with a [SCROLL] prompt. It follows the hovered card, otherwise
  * the focus card, and swaps its text instantly. Desktop only; hidden from
  * assistive tech, since each card already carries its Project in its label.
  *
@@ -33,7 +33,7 @@ export function QueueCaptions({
         {captionFor(pieces[index])}
       </p>
       <p aria-hidden className={`${CAPTION} right-xs tabular-nums`}>
-        {formatCounter(index, pieces.length)}
+        {formatCounter(index, pieces.length)} [SCROLL]
       </p>
     </>
   );

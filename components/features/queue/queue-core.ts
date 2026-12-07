@@ -4,7 +4,6 @@ import { gsap } from "gsap";
 // Local modules
 import type { QueueConfig } from "./config";
 import { impulseFor } from "./queue-input";
-import { markExplored } from "./queue-explored";
 import type { QueueCard } from "./queue-layout";
 import type { Point, Viewport } from "./queue-stage";
 import type { QueueMotion } from "./queue-step";
@@ -76,11 +75,9 @@ export function createCore(config: QueueConfig) {
   const touch = () => {
     core.resumeAt = gsap.ticker.time + core.config.resumeDelay;
   };
-  // Every move the visitor makes goes through here, so it also marks the Queue explored
   const set = (patch: Partial<QueueMotion>) => {
     core.motion = { ...core.motion, ...patch };
     touch();
-    markExplored();
   };
 
   const controls: QueueControls = {

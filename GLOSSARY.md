@@ -32,7 +32,7 @@ _Avoid_: Tile, column
 The single-page overview at `/`, made of sections designed in Figma.
 
 **Landing overlay**:
-The captions laid over the Queue around the Landing's edges, keeping clear of the bottom-left and top-right corners the Queue's diagonal runs through: the identity card (with availability) top-left, location and local time top-centre, the focused or hovered piece's caption and counter in the middle row, the scroll hint bottom-centre and socials bottom-right.
+The captions laid over the Queue around the Landing's edges, keeping clear of the bottom-left and top-right corners the Queue's diagonal runs through: the identity card (with availability) top-left, the focused or hovered piece's caption and counter in the middle row, and socials bottom-right.
 _Avoid_: HUD, layover
 
 **Queue**:
