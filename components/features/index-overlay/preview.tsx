@@ -1,6 +1,3 @@
-// React and Next.js
-import Link from "next/link";
-
 // Third-party libraries
 import { PortableText } from "next-sanity";
 
@@ -10,6 +7,7 @@ import { TileVideo } from "@/components/ui/tile-video";
 
 // Local modules
 import type { Bio, Cover, ProjectRow, RecentProject } from "./index-view";
+import { WorkLink } from "./work-link";
 
 /** `sizes` hint for the cover: the Preview is about 60% of the 8-column panel. */
 const COVER_SIZES = "(min-width: 1024px) 40vw, 0px";
@@ -82,13 +80,7 @@ function Recent({ recent }: { recent: RecentProject[] }) {
       <ul className="flex flex-col">
         {recent.map((entry) => (
           <li key={entry.key}>
-            <Link
-              href={`/work/${entry.slug}`}
-              className="type-mono-caption flex gap-xs text-foreground hover:text-muted focus-visible:text-muted"
-            >
-              <span className="flex-1">{entry.title}</span>
-              <span className="text-muted">{entry.year}</span>
-            </Link>
+            <WorkLink slug={entry.slug} title={entry.title} year={entry.year} />
           </li>
         ))}
       </ul>

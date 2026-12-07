@@ -4,6 +4,9 @@
  */
 export type IndexPhase = "closed" | "opening" | "open" | "closing";
 
+/** The two phases the Index rests in, and the ends its motion runs toward. */
+export type IndexRest = "open" | "closed";
+
 /**
  * What moves the Index between phases: a request to open or close (animated
  * or instant), or the animation reaching one of its ends.
@@ -11,12 +14,14 @@ export type IndexPhase = "closed" | "opening" | "open" | "closing";
 export type IndexPhaseEvent =
   | { type: "open"; animate: boolean }
   | { type: "close"; animate: boolean }
-  | { type: "settled"; at: "open" | "closed" };
+  | { type: "settled"; at: IndexRest };
 
 /**
  * The phase the Index moves to after an event. A request mid-animation
  * reverses it, or snaps to the end state when motion isn't allowed, so
- * toggling quickly always ends open or closed.
+ * toggling quickly always ends open or closed. A request without motion also
+ * finishes an animation already heading the same way, as when the browser
+ * closes the dialog itself.
  *
  * @param phase - The current phase.
  * @param event - What happened.
@@ -28,11 +33,11 @@ export function nextIndexPhase(
 ): IndexPhase {
   switch (event.type) {
     case "open":
-      if (phase === "open" || phase === "opening") return phase;
+      if (phase === "open") return phase;
       return event.animate ? "opening" : "open";
 
     case "close":
-      if (phase === "closed" || phase === "closing") return phase;
+      if (phase === "closed") return phase;
       return event.animate ? "closing" : "closed";
 
     case "settled":

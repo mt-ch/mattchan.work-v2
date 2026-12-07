@@ -9,6 +9,12 @@ import { toOwnerDetails } from "./owner-details";
 
 type About = NonNullable<AboutQueryResult>;
 
+/**
+ * Builds an About record with every field set, for overriding per test.
+ *
+ * @param over - Fields to replace.
+ * @returns The About record.
+ */
 const about = (over: Partial<About> = {}): About => ({
   _id: "about",
   _updatedAt: "2026-01-01T00:00:00Z",
@@ -44,8 +50,17 @@ describe("toOwnerDetails", () => {
     expect(details.email).toBe("hi@example.com");
   });
 
+  it("gives the name and headline the card's header shows", () => {
+    const details = toOwnerDetails(about());
+
+    expect(details.name).toBe("Matt Chan");
+    expect(details.headline).toBe("Designer");
+  });
+
   it("leaves everything out when there is no About", () => {
     expect(toOwnerDetails(null)).toEqual({
+      name: "",
+      headline: "",
       availability: null,
       links: [],
       email: null,
@@ -63,7 +78,11 @@ describe("toOwnerDetails", () => {
       }),
     );
 
-    expect(details).toEqual({ availability: null, links: [], email: null });
+    expect(details).toMatchObject({
+      availability: null,
+      links: [],
+      email: null,
+    });
   });
 
   it("leaves out an empty email and availability with an empty status", () => {

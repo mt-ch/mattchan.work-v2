@@ -38,7 +38,7 @@ export type ProjectRow = {
   /** Slug of the Project's Work page, at `/work/{slug}`. */
   slug: string;
   /** The Project's disciplines as one label. */
-  discipline: string;
+  disciplineLabel: string;
   /** The Project's disciplines, for filtering. */
   disciplines: string[];
   /** Year completed, or "Ongoing" when the Project has no completion date. */
@@ -75,6 +75,16 @@ export type IndexView = {
 };
 
 /**
+ * Reads the year from an ISO completion date.
+ *
+ * @param date - The date, as `YYYY-MM-DD`.
+ * @returns The year, as `YYYY`.
+ */
+function toYear(date: string): string {
+  return date.slice(0, 4);
+}
+
+/**
  * Picks a Project's cover, preferring the video with the image as poster.
  *
  * @param doc - The Project from the Projects query.
@@ -100,9 +110,9 @@ function toRow(doc: ProjectDoc, slug: string): ProjectRow {
     key: doc._id,
     title: doc.title ?? "",
     slug,
-    discipline: (doc.discipline ?? []).join(", "),
+    disciplineLabel: (doc.discipline ?? []).join(", "),
     disciplines: doc.discipline ?? [],
-    year: doc.dateCompleted?.slice(0, 4) ?? ONGOING,
+    year: doc.dateCompleted ? toYear(doc.dateCompleted) : ONGOING,
     preview: { summary: doc.summary ?? "", cover: toCover(doc) },
   };
 }
@@ -141,7 +151,7 @@ function toRecent(projects: ProjectsQueryResult): RecentProject[] {
 
   return entries.slice(0, RECENT_COUNT).map(({ date, ...entry }) => ({
     ...entry,
-    year: date.slice(0, 4),
+    year: toYear(date),
   }));
 }
 

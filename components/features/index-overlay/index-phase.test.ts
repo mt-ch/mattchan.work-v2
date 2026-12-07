@@ -50,6 +50,15 @@ describe("nextIndexPhase", () => {
     );
   });
 
+  it("finishes at once when a request without motion arrives mid-way the same way", () => {
+    expect(nextIndexPhase("closing", { type: "close", animate: false })).toBe(
+      "closed",
+    );
+    expect(nextIndexPhase("opening", { type: "open", animate: false })).toBe(
+      "open",
+    );
+  });
+
   it("ignores a request for the state it is already in or heading to", () => {
     expect(nextIndexPhase("open", { type: "open", animate: true })).toBe(
       "open",

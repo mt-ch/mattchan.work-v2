@@ -1,9 +1,9 @@
 // React and Next.js
-import Link from "next/link";
 import type { FocusEvent } from "react";
 
 // Local modules
 import type { ProjectRow } from "./index-view";
+import { WorkLink } from "./work-link";
 
 /**
  * The Project list: every Project as a text row linking to its Work page.
@@ -19,7 +19,7 @@ export function ProjectList({
   onPreview,
 }: {
   rows: ProjectRow[];
-  onPreview?: (row: ProjectRow | null) => void;
+  onPreview: (row: ProjectRow | null) => void;
 }) {
   /**
    * Clears the Preview when focus leaves the list, not when it moves between rows.
@@ -27,30 +27,27 @@ export function ProjectList({
    * @param event - The blur event from the list.
    */
   const handleBlur = (event: FocusEvent<HTMLUListElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) onPreview?.(null);
+    if (!event.currentTarget.contains(event.relatedTarget)) onPreview(null);
   };
 
   return (
     <ul
       aria-label="Projects"
       className="flex flex-col"
-      onMouseLeave={() => onPreview?.(null)}
+      onMouseLeave={() => onPreview(null)}
       onBlur={handleBlur}
     >
       {rows.map((row) => (
         <li key={row.key} className="border-b border-muted/30">
-          <Link
-            href={`/work/${row.slug}`}
-            onMouseEnter={() => onPreview?.(row)}
-            onFocus={() => onPreview?.(row)}
-            className="type-mono-caption flex gap-xs py-xs text-foreground hover:text-muted focus-visible:text-muted"
-          >
-            <span className="flex-1">{row.title}</span>
-            {row.discipline ? (
-              <span className="text-muted">{row.discipline}</span>
-            ) : null}
-            <span className="text-muted">{row.year}</span>
-          </Link>
+          <WorkLink
+            slug={row.slug}
+            title={row.title}
+            detail={row.disciplineLabel}
+            year={row.year}
+            className="py-xs"
+            onMouseEnter={() => onPreview(row)}
+            onFocus={() => onPreview(row)}
+          />
         </li>
       ))}
     </ul>

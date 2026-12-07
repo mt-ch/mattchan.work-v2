@@ -1,5 +1,6 @@
 // React and Next.js
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 // Third-party libraries
 import type { Image } from "sanity";
@@ -37,17 +38,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata(seo, "/");
 }
 
+/** The Landing's search parameters; `?index` opens the Index. */
+type LandingSearchParams = Promise<
+  Record<string, string | string[] | undefined>
+>;
+
 /**
- * The Landing page at `/`: the Queue, a diagonal fan of cards from Playground
- * pieces.
+ * The Landing's contents, rendered per request so a request for `/?index`
+ * lands with the Index already open rather than animating it open.
  *
- * @returns The Landing page.
+ * @param props.searchParams - The request's search parameters.
+ * @returns The Landing contents.
  */
-export default async function HomePage() {
-  const [about, docs, projects] = await Promise.all([
+async function Landing({
+  searchParams,
+}: {
+  searchParams: LandingSearchParams;
+}) {
+  const [about, docs, projects, params] = await Promise.all([
     getAbout(),
     getPlaygroundPieces(),
     getProjects(),
+    searchParams,
   ]);
 
   // Each piece is cropped to its own orientation, which the Queue honours
@@ -55,13 +67,34 @@ export default async function HomePage() {
   const name = about?.siteName ?? about?.name;
 
   return (
+    <IndexLanding
+      about={about}
+      view={toIndexView({ about, projects })}
+      pieces={pieces}
+      heading={name ? `${name}: selected work` : "Selected work"}
+      initialOpen={params.index !== undefined}
+    />
+  );
+}
+
+/**
+ * The Landing page at `/`: the Queue, a diagonal fan of cards from Playground
+ * pieces, and the Index the Identity card expands into.
+ *
+ * @param props.searchParams - The request's search parameters.
+ * @returns The Landing page.
+ */
+export default function HomePage({
+  searchParams,
+}: {
+  searchParams: LandingSearchParams;
+}) {
+  return (
     <main className="flex min-h-screen grid-rows-2 flex-col justify-between p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:p-xs">
-      <IndexLanding
-        about={about}
-        view={toIndexView({ about, projects })}
-        pieces={pieces}
-        heading={name ? `${name}: selected work` : "Selected work"}
-      />
+      {/* Reading the URL makes the contents dynamic; the shell stays static */}
+      <Suspense>
+        <Landing searchParams={searchParams} />
+      </Suspense>
     </main>
   );
 }

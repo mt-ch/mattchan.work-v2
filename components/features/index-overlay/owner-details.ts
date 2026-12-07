@@ -7,6 +7,10 @@ const LINK_ORDER = ["GitHub", "LinkedIn", "Resume"];
 
 /** The owner's details shown in the expanded Identity card. */
 export type OwnerDetails = {
+  /** The owner's name; empty when unset, as the header always shows. */
+  name: string;
+  /** One or two lines describing what they do; empty when unset. */
+  headline: string;
   /** Availability status and indicator, or null when no status is set. */
   availability: { status: string; isAvailable: boolean } | null;
   /** GitHub, LinkedIn and Résumé links that are set, in that order. */
@@ -16,8 +20,8 @@ export type OwnerDetails = {
 };
 
 /**
- * Picks the owner's details for the expanded Identity card from About. A field
- * that isn't set is left out, never returned empty.
+ * Picks the owner's details for the expanded Identity card from About. Below
+ * the header, a field that isn't set is left out, never returned empty.
  *
  * @param about - The About record, or null when none exists yet.
  * @returns The owner's details.
@@ -36,5 +40,11 @@ export function toOwnerDetails(about: AboutQueryResult): OwnerDetails {
     resumeUrl: about?.resumeUrl ?? null,
   }).sort((a, b) => LINK_ORDER.indexOf(a.label) - LINK_ORDER.indexOf(b.label));
 
-  return { availability, links, email: about?.email || null };
+  return {
+    name: about?.name ?? "",
+    headline: about?.headline ?? "",
+    availability,
+    links,
+    email: about?.email || null,
+  };
 }

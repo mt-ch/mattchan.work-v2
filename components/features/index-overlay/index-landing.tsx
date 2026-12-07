@@ -35,15 +35,26 @@ function useFocusReturn(shown: boolean) {
   return trigger;
 }
 
+/** Props for {@link IndexLanding}. */
+type IndexLandingProps = {
+  about: AboutQueryResult;
+  view: IndexView;
+  pieces: Piece[];
+  heading: string;
+  initialOpen: boolean;
+};
+
 /**
  * The Landing's contents: the Identity card, the overlay captions and the
- * Queue, plus the Index the card expands into. While the Index is open the
- * Queue is hidden and paused and the availability caption is hidden.
+ * Queue, plus the Index the card expands into. While the Index is on screen,
+ * through its close motion, the Queue is hidden and paused and the
+ * availability caption is hidden.
  *
  * @param props.about - The About record, or null when none exists yet.
  * @param props.view - The Index's display data.
  * @param props.pieces - Playground pieces for the Queue.
  * @param props.heading - Text of the Queue's visually hidden h1.
+ * @param props.initialOpen - Whether the page was requested with `?index`, so it lands with the Index open.
  * @returns The Landing contents.
  */
 export function IndexLanding({
@@ -51,14 +62,10 @@ export function IndexLanding({
   view,
   pieces,
   heading,
-}: {
-  about: AboutQueryResult;
-  view: IndexView;
-  pieces: Piece[];
-  heading: string;
-}) {
-  const { open, openIndex, closeIndex } = useIndexOpen();
-  const { origin, shown } = useIndexMotion(open);
+  initialOpen,
+}: IndexLandingProps) {
+  const { open, openIndex, closeIndex } = useIndexOpen(initialOpen);
+  const { origin, dialog, card, shown } = useIndexMotion(open);
   const trigger = useFocusReturn(shown);
 
   return (
@@ -72,19 +79,19 @@ export function IndexLanding({
 
       <LandingOverlay
         availability={about?.availability}
-        hideAvailability={open}
+        hideAvailability={shown}
       />
       {/* contents keeps the fixed Queue out of the Landing's grid */}
-      <div className={open ? "invisible contents" : "contents"}>
-        <Queue pieces={pieces} heading={heading} paused={open} />
+      <div className={shown ? "invisible contents" : "contents"}>
+        <Queue pieces={pieces} heading={heading} paused={shown} />
       </div>
 
       <IndexDialog
         open={shown}
         onClose={closeIndex}
-        name={about?.name ?? ""}
-        headline={about?.headline ?? ""}
         view={view}
+        dialogRef={dialog}
+        cardRef={card}
       />
     </>
   );

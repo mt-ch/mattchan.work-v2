@@ -1,6 +1,9 @@
 // React and Next.js
 import type { Ref } from "react";
 
+// Local modules
+import { IdentityHeader } from "./identity-header";
+
 /**
  * The card's "Expand" button, stretched over the whole card so any click on
  * it expands.
@@ -55,17 +58,11 @@ export function IdentityCard({
 }) {
   return (
     <section className="relative flex flex-col overflow-hidden rounded-sm bg-foreground">
-      <div className="flex items-start justify-between gap-xs p-xs">
-        <div className="flex flex-col">
-          <h1 className="type-mono-caption text-surface">{name}</h1>
-          <p className="type-mono-caption whitespace-pre-line text-muted">
-            {headline}
-          </p>
-        </div>
+      <IdentityHeader name={name} headline={headline} as="h1">
         {onExpand ? (
           <ExpandButton onExpand={onExpand} expandRef={expandRef} />
         ) : null}
-      </div>
+      </IdentityHeader>
       {email ? (
         <div className="flex flex-col border-t border-muted/30 p-xs">
           <p className="type-mono-caption text-surface">Collaborations</p>
