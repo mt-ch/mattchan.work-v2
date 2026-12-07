@@ -1,5 +1,5 @@
 // Local modules
-import { reelMotionConfig } from "./reel-motion-config";
+import { reelConfig } from "./config";
 
 /**
  * Counts the copies of a Reel's frames to lay end to end so the marquee can
@@ -14,7 +14,7 @@ import { reelMotionConfig } from "./reel-motion-config";
 export function reelCopies(
   viewportWidth: number,
   setWidth: number,
-  maxCopies = reelMotionConfig.maxCopies,
+  maxCopies = reelConfig.maxCopies,
 ): number {
   if (setWidth <= 0) return 1;
 

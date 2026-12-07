@@ -11,14 +11,17 @@ import { ProjectList } from "./project-list";
  *
  * @param props.rows - The Project list rows, in order.
  * @param props.shown - Whether the Index is on screen, including while it closes.
+ * @param props.settled - Whether the open motion has settled with the Index open.
  * @returns The panel.
  */
 export function ProjectPanel({
   rows,
   shown,
+  settled,
 }: {
   rows: ProjectRow[];
   shown: boolean;
+  settled: boolean;
 }) {
   const headingId = useId();
 
@@ -31,7 +34,7 @@ export function ProjectPanel({
         Work
       </h2>
 
-      <ProjectList rows={rows} shown={shown} />
+      <ProjectList rows={rows} shown={shown} settled={settled} />
     </section>
   );
 }

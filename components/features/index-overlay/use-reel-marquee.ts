@@ -17,7 +17,7 @@ import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 
 // Local modules
 import { advanceReel, reelCopies } from "./reel-marquee";
-import { reelMotionConfig } from "./reel-motion-config";
+import { reelConfig } from "./config";
 
 /**
  * Measures one copy of the Reel's frames and the Reel's width, and keeps the
@@ -102,7 +102,7 @@ function useMarqueeTicker(
     const el = reel.current;
     if (!enabled || !el) return;
 
-    const { marqueeSpeed, resumeDelay } = reelMotionConfig;
+    const { marqueeSpeed, marqueeResumeDelay: resumeDelay } = reelConfig;
     let offset = el.scrollLeft;
     let holding = false;
     let heldUntil = 0;

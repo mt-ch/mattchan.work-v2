@@ -43,20 +43,27 @@ function ProjectListRow({
 
 /**
  * The Project list: every Project as a row linking to its Work page. One row
- * at a time is open, showing its Reel; hovering or focusing a row opens it.
+ * at a time is open, showing its Reel, and the open row moves on by itself;
+ * hovering or focusing a row opens it.
  *
  * @param props.rows - The rows to show, in order.
  * @param props.shown - Whether the Index is on screen, including while it closes.
+ * @param props.settled - Whether the open motion has settled with the Index open.
  * @returns The list.
  */
 export function ProjectList({
   rows,
   shown,
+  settled,
 }: {
   rows: ProjectRow[];
   shown: boolean;
+  settled: boolean;
 }) {
-  const { open, hover, leave } = useReelCycle(rows, shown);
+  const { open, hover, leave, listRef } = useReelCycle(rows, {
+    shown,
+    settled,
+  });
 
   /** Counts focus leaving the list, not moving between its rows, as leaving. */
   const handleBlur = (event: FocusEvent<HTMLUListElement>) => {
@@ -65,6 +72,7 @@ export function ProjectList({
 
   return (
     <ul
+      ref={listRef}
       aria-label="Projects"
       className="flex flex-col"
       onPointerLeave={leave}

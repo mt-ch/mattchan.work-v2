@@ -10,7 +10,7 @@ import { gsap } from "gsap";
 import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 
 // Local modules
-import { reelMotionConfig } from "./reel-motion-config";
+import { reelConfig } from "./config";
 
 /** Easing for a row growing or shrinking. */
 const ROW_EASE = "power3.inOut";
@@ -25,7 +25,7 @@ const ROW_EASE = "power3.inOut";
  * @returns The running tween.
  */
 function tweenRow(el: HTMLElement, open: boolean, onClosed: () => void) {
-  const { rowDuration: duration } = reelMotionConfig;
+  const { rowDuration: duration } = reelConfig;
 
   if (!open) {
     return gsap.to(el, {

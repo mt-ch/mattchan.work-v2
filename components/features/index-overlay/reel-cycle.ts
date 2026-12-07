@@ -10,15 +10,19 @@ export type ReelCycle = {
 
 /**
  * What moves the cycle: a row hovered or focused, the pointer or focus
- * leaving the Project list, or the Index reopening.
+ * leaving the Project list, a dwell passing, or the Index reopening.
  */
 export type ReelCycleEvent =
-  { type: "hover"; key: string } | { type: "leave" } | { type: "reset" };
+  | { type: "hover"; key: string }
+  | { type: "leave" }
+  | { type: "tick" }
+  | { type: "reset" };
 
 /**
  * The cycle after an event. Hovering a row opens it and pauses; a row that
  * can't open still pauses but leaves the open row as it was. Leaving resumes
- * from the open row. Resetting opens the first row that can open.
+ * from the open row. A tick opens the next row that can open, wrapping round,
+ * unless paused. Resetting opens the first row that can open.
  *
  * @param state - The current cycle.
  * @param event - What happened.
@@ -40,9 +44,27 @@ export function nextReelCycle(
     case "leave":
       return { ...state, paused: false };
 
+    case "tick":
+      if (state.paused || openable.length === 0) return state;
+      return { ...state, open: nextOpenable(state.open, openable) };
+
     case "reset":
       return startReelCycle(openable);
   }
+}
+
+/**
+ * The row that opens after another, wrapping from the last to the first. A
+ * row no longer in the list counts as before the first.
+ *
+ * @param open - Key of the open row, or null.
+ * @param openable - Keys of the rows that can open, in list order; not empty.
+ * @returns Key of the next row to open.
+ */
+function nextOpenable(open: string | null, openable: readonly string[]) {
+  const at = open === null ? -1 : openable.indexOf(open);
+
+  return openable[(at + 1) % openable.length];
 }
 
 /**
