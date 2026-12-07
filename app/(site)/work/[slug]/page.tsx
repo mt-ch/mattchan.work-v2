@@ -7,9 +7,8 @@ import type { Image } from "sanity";
 
 // Shared modules
 import { NextUpCard } from "@/components/features/work/next-up-card";
-import { ProjectMeta } from "@/components/features/work/project-meta";
 import { StoryRows } from "@/components/features/work/story-rows";
-import { AboutIdentity } from "@/components/layout/about-identity";
+import { WorkSidebar } from "@/components/features/work/work-sidebar";
 import {
   getAbout,
   getProject,
@@ -19,7 +18,6 @@ import {
 import { buildMetadata } from "@/lib/seo/buildMetadata";
 import { resolveSeo, type SeoObject } from "@/lib/seo/resolveSeo";
 
-type About = Awaited<ReturnType<typeof getAbout>>;
 type Project = NonNullable<Awaited<ReturnType<typeof getProject>>>;
 type NextProject = Awaited<ReturnType<typeof getProjects>>[number];
 
@@ -71,51 +69,6 @@ export async function generateMetadata({
 }
 
 /**
- * The Work page's sidebar: identity, links, the Project's details, and
- * (desktop only) a card for the next Project.
- *
- * @param props.about - The About record, or null when none exists yet.
- * @param props.project - The Project being shown.
- * @param props.nextProject - The Project to link to next, if there is another.
- * @returns The sidebar.
- */
-function WorkSidebar({
-  about,
-  project,
-  nextProject,
-}: {
-  about: About;
-  project: Project;
-  nextProject?: NextProject;
-}) {
-  return (
-    <aside className="relative col-span-12 flex flex-col gap-4xl lg:sticky lg:top-0 lg:order-2 lg:col-span-4 lg:h-dvh lg:shrink-0 lg:justify-between lg:self-start lg:py-sm">
-      <AboutIdentity about={about} />
-
-      <ProjectMeta
-        title={project.title ?? ""}
-        year={
-          project.dateCompleted
-            ? new Date(project.dateCompleted).getUTCFullYear()
-            : undefined
-        }
-        discipline={project.discipline ?? []}
-        summary={project.summary ?? ""}
-      />
-
-      <div className="flex flex-col gap-sm">
-        {/* <SectionNav sections={sections} /> */}
-        {nextProject ? (
-          <div className="hidden lg:block">
-            <NextUpCard project={nextProject} />
-          </div>
-        ) : null}
-      </div>
-    </aside>
-  );
-}
-
-/**
  * Picks the Project after the current one, wrapping from last to first.
  *
  * @param projects - Every Project, in display order.
@@ -142,7 +95,7 @@ export default async function WorkPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [about, project] = await Promise.all([getAbout(), getProject(slug)]);
+  const project = await getProject(slug);
   if (!project) notFound();
 
   const projects = await getProjects();
@@ -150,7 +103,7 @@ export default async function WorkPage({
 
   return (
     <div className="flex min-h-screen flex-col justify-between p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:py-0">
-      <WorkSidebar about={about} project={project} nextProject={nextProject} />
+      <WorkSidebar project={project} nextProject={nextProject} />
       <main className="flex h-full flex-col gap-sm lg:order-1 lg:col-span-8 lg:flex-1 lg:py-sm">
         <StoryRows story={project.story} />
         {nextProject ? (
