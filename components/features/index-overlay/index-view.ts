@@ -8,6 +8,9 @@ import type {
 type ProjectDoc = ProjectsQueryResult[number];
 type PieceDoc = PlaygroundPiecesQueryResult[number];
 
+/** The About bio as Portable Text blocks, with its links as annotations. */
+export type AboutBio = NonNullable<NonNullable<AboutQueryResult>["bio"]>;
+
 /** Year label for a Project still in progress. */
 const ONGOING = "Ongoing";
 
@@ -30,6 +33,8 @@ export type IndexView = {
   name: string;
   /** What the owner does, for the expanded Identity card; empty when unset. */
   headline: string;
+  /** The About bio for the expanded card; null when unset, hiding About. */
+  bio: AboutBio | null;
   /** Every Project with a slug, in Sanity order. */
   rows: ProjectRow[];
   /** The New piece for the foot of the expanded card; null hides the section. */
@@ -133,6 +138,7 @@ export function toIndexView({
   return {
     name: about?.name ?? "",
     headline: about?.headline ?? "",
+    bio: about?.bio?.length ? about.bio : null,
     rows: projects.flatMap((doc) =>
       doc.slug?.current ? [toRow(doc, doc.slug.current)] : [],
     ),

@@ -24,7 +24,7 @@ export function NewPiece({ piece }: { piece: NewPieceView }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-xs border-t border-muted/30 p-xs lg:mt-auto"
+      className="flex flex-col gap-xs border-t border-muted p-xs lg:mt-auto"
     >
       <h3 id={headingId} className="type-mono-caption text-muted">
         New
