@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 // Local modules
-import { openIndex, projectListOpacity } from "./index-helpers";
+import { cardToggle, openIndex, workFullyShown } from "./index-helpers";
 
 test("loading /?index lands on the Index open, without the open motion", async ({
   page,
@@ -10,7 +10,7 @@ test("loading /?index lands on the Index open, without the open motion", async (
   await page.goto("/?index");
 
   await expect(page.getByRole("dialog", { name: "Index" })).toBeVisible();
-  expect(await projectListOpacity(page)).toBe(1);
+  expect(await workFullyShown(page)).toBe(true);
 });
 
 test.describe("under reduced motion", () => {
@@ -20,9 +20,9 @@ test.describe("under reduced motion", () => {
     await page.goto("/");
     const index = await openIndex(page);
 
-    expect(await projectListOpacity(page)).toBe(1);
+    expect(await workFullyShown(page)).toBe(true);
 
-    await index.getByRole("button", { name: "Minimize" }).click();
+    await index.getByRole("button", { name: "Close" }).click();
     await expect(index).toBeHidden({ timeout: 500 });
   });
 });
@@ -32,20 +32,20 @@ test("going back then forward mid-close ends with the Index open", async ({
 }) => {
   await page.goto("/");
   await openIndex(page);
-  await expect.poll(() => projectListOpacity(page)).toBe(1);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
 
   await page.goBack();
   await page.goForward();
 
   await expect(page.getByRole("dialog", { name: "Index" })).toBeVisible();
-  await expect.poll(() => projectListOpacity(page)).toBe(1);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
   await expect(page).toHaveURL(/\?index$/);
 });
 
 test("Esc mid-opening ends with the Index closed", async ({ page }) => {
   await page.goto("/");
   const index = await openIndex(page);
-  expect(await projectListOpacity(page)).toBeLessThan(1);
+  expect(await workFullyShown(page)).toBe(false);
 
   await page.keyboard.press("Escape");
 
@@ -54,20 +54,34 @@ test("Esc mid-opening ends with the Index closed", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Expand" })).toBeFocused();
 });
 
+test("the toggle mid-closing ends with the Index open", async ({ page }) => {
+  await page.goto("/");
+  const index = await openIndex(page);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
+
+  // Close, then reopen before the close motion ends
+  await cardToggle(page).click();
+  await expect(cardToggle(page)).toHaveText("Expand");
+  await cardToggle(page).click();
+
+  await expect(index).toBeVisible();
+  await expect.poll(() => workFullyShown(page)).toBe(true);
+  await expect(page).toHaveURL(/\?index$/);
+});
+
 test("pressing Esc twice closes the Index, and the card opens it again", async ({
   page,
 }) => {
   await page.goto("/");
   const index = await openIndex(page);
-  await expect.poll(() => projectListOpacity(page)).toBe(1);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
 
-  // The second Esc has no user activation, so the browser may close the dialog itself
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Expand" }).click();
 
   await expect(index).toBeVisible();
-  await expect.poll(() => projectListOpacity(page)).toBe(1);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
   await expect(page).toHaveURL(/\?index$/);
 });
 
@@ -76,12 +90,12 @@ test("closing after back and forward leaves no extra Landing entry", async ({
 }) => {
   await page.goto("/");
   const index = await openIndex(page);
-  await expect.poll(() => projectListOpacity(page)).toBe(1);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
   await page.goBack();
   await page.goForward();
-  await expect.poll(() => projectListOpacity(page)).toBe(1);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
 
-  await index.getByRole("button", { name: "Minimize" }).click();
+  await index.getByRole("button", { name: "Close" }).click();
   await expect(index).toBeHidden();
 
   // Closing went back over the Index entry, so forward reopens it
@@ -94,10 +108,10 @@ test("the Queue stays visible behind the Index", async ({ page }) => {
   await page.goto("/");
   const index = await openIndex(page);
   const queue = page.getByRole("heading", { name: /selected work/i });
-  await expect.poll(() => projectListOpacity(page)).toBe(1);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
   expect(await queue.isVisible()).toBe(true);
 
-  await index.getByRole("button", { name: "Minimize" }).click();
+  await index.getByRole("button", { name: "Close" }).click();
   await expect(index).toBeHidden();
   await expect(queue).toBeVisible();
 });

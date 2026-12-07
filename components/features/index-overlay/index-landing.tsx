@@ -1,39 +1,16 @@
 "use client";
 
-// React and Next.js
-import { useEffect, useRef } from "react";
-
 // Shared modules
 import type { Piece } from "@/components/features/queue/queue-data";
 import { Queue } from "@/components/features/queue/queue";
-import { AboutIdentity } from "@/components/layout/about-identity";
 import { LandingOverlay } from "@/components/layout/landing-overlay";
 import type { AboutQueryResult } from "@/sanity.types";
 
 // Local modules
-import { IndexDialog } from "./index-dialog";
+import { IndexLayer } from "./index-layer";
 import type { IndexView } from "./index-view";
 import { useIndexMotion } from "./use-index-motion";
 import { useIndexOpen } from "./use-index-open";
-
-/**
- * Moves focus back to the Identity card's Expand button when the Index
- * closes, so keyboard users keep their place.
- *
- * @param shown - Whether the Index is on screen.
- * @returns The ref to put on the Expand button.
- */
-function useFocusReturn(shown: boolean) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const wasOpen = useRef(false);
-
-  useEffect(() => {
-    if (wasOpen.current && !shown) trigger.current?.focus();
-    wasOpen.current = shown;
-  }, [shown]);
-
-  return trigger;
-}
 
 /** Props for {@link IndexLanding}. */
 type IndexLandingProps = {
@@ -45,10 +22,10 @@ type IndexLandingProps = {
 };
 
 /**
- * The Landing's contents: the Identity card, the Landing overlay and the
- * Queue, plus the Index the card expands into. The Landing stays visible
- * behind the Index; while the Index is on screen, through its close motion,
- * the Queue's motion and videos are paused.
+ * The Landing's contents: the Landing overlay and the Queue, with the
+ * Identity card in a layer above them that expands into the Index. While the
+ * Index is on screen, through its close motion, the rest of the Landing is
+ * inert and the Queue's motion and videos are paused.
  *
  * @param props.about - The About record, or null when none exists yet.
  * @param props.view - The Index's display data.
@@ -65,28 +42,26 @@ export function IndexLanding({
   initialOpen,
 }: IndexLandingProps) {
   const { open, openIndex, closeIndex } = useIndexOpen(initialOpen);
-  const { origin, dialog, card, motion } = useIndexMotion(open);
+  const { landingRef, motion, ...refs } = useIndexMotion(open);
   const { shown } = motion;
-  const trigger = useFocusReturn(shown);
 
   return (
     <>
-      <div
-        ref={origin}
-        className="relative z-10 col-span-12 flex flex-col gap-4xl lg:col-span-4 lg:row-start-1 lg:shrink-0"
-      >
-        <AboutIdentity about={about} onExpand={openIndex} expandRef={trigger} />
+      {/* Contents, so the overlay keeps its place in the Landing grid */}
+      <div ref={landingRef} className="contents" inert={shown}>
+        <LandingOverlay about={about} />
+        <div data-queue className="fixed inset-0 z-0">
+          <Queue pieces={pieces} heading={heading} paused={shown} />
+        </div>
       </div>
 
-      <LandingOverlay about={about} />
-      <Queue pieces={pieces} heading={heading} paused={shown} />
-
-      <IndexDialog
-        motion={motion}
-        onClose={closeIndex}
+      <IndexLayer
+        about={about}
         view={view}
-        dialogRef={dialog}
-        cardRef={card}
+        motion={motion}
+        {...refs}
+        onOpen={openIndex}
+        onClose={closeIndex}
       />
     </>
   );

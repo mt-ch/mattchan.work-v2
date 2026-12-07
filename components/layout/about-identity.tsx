@@ -1,5 +1,5 @@
 // React and Next.js
-import type { Ref } from "react";
+import type { ComponentProps } from "react";
 
 // Shared modules
 import type { AboutQueryResult } from "@/sanity.types";
@@ -7,23 +7,23 @@ import type { AboutQueryResult } from "@/sanity.types";
 // Local modules
 import { IdentityCard } from "./identity-card";
 
+/** The card's props that don't come from the About record. */
+type CardProps = Omit<
+  ComponentProps<typeof IdentityCard>,
+  "name" | "headline" | "email" | "availability"
+>;
+
 /**
- * The sidebar's identity block: the owner's card.
+ * The owner's Identity card, filled from the About record.
  *
  * @param props.about - The About record, or null when none exists yet.
- * @param props.onExpand - Opens the Index; without it the card is static.
- * @param props.expandRef - Ref to the card's Expand button.
+ * @param props.card - The card's other props: its toggle, refs, layout and unfolding contents.
  * @returns The identity card.
  */
 export function AboutIdentity({
   about,
-  onExpand,
-  expandRef,
-}: {
-  about: AboutQueryResult;
-  onExpand?: () => void;
-  expandRef?: Ref<HTMLButtonElement>;
-}) {
+  ...card
+}: { about: AboutQueryResult } & CardProps) {
   const status = about?.availability?.status;
 
   return (
@@ -36,8 +36,7 @@ export function AboutIdentity({
           ? { status, isAvailable: about?.availability?.isAvailable ?? false }
           : null
       }
-      onExpand={onExpand}
-      expandRef={expandRef}
+      {...card}
     />
   );
 }

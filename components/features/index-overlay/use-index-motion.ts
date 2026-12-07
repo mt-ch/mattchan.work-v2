@@ -6,12 +6,12 @@ import {
   useLayoutEffect,
   useReducer,
   useRef,
+  type ActionDispatch,
   type RefObject,
 } from "react";
 
 // Third-party libraries
-import { gsap } from "gsap";
-import { Flip } from "gsap/Flip";
+import type { gsap } from "gsap";
 
 // Shared modules
 import { useDesktop } from "@/lib/motion/use-desktop";
@@ -19,191 +19,142 @@ import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 
 // Local modules
 import {
+  clearIndexMotion,
+  type IndexMotionTargets,
+} from "./index-motion-targets";
+import {
   nextIndexPhase,
   toIndexMotion,
   type IndexPhase,
   type IndexPhaseEvent,
   type IndexRest,
 } from "./index-phase";
+import { buildCloseTimeline, buildOpenTimeline } from "./index-timelines";
 
-gsap.registerPlugin(Flip);
-
-/** Seconds the card takes to grow from its collapsed size. */
-const GROW_DURATION = 0.5;
-
-/** Seconds the right panel takes to fade and slide in after the card. */
-const PANEL_DURATION = 0.35;
-
-/** Px the right panel slides in from. */
-const PANEL_OFFSET = 32;
-
-/** The elements the open motion moves. */
-type IndexMotionTargets = {
-  /** The Index dialog, already shown so it can be measured. */
-  dialog: HTMLDialogElement;
-  /** The expanded card; every other child of the dialog is the right panel. */
-  card: HTMLElement;
-  /** The collapsed Identity card's box to grow from. */
-  origin: HTMLElement;
+/** Refs to the elements the Index's motion moves. */
+type IndexMotionRefs = {
+  card: RefObject<HTMLElement | null>;
+  head: RefObject<HTMLDivElement | null>;
+  body: RefObject<HTMLDivElement | null>;
+  panel: RefObject<HTMLElement | null>;
+  landing: RefObject<HTMLDivElement | null>;
 };
 
 /**
- * Builds the paused open timeline: the expanded card grows from the collapsed
- * card's box (GSAP Flip), then the right panel fades and slides in. Playing it
- * opens the Index; reversing it closes it.
+ * Reads the elements the motion moves from their refs. In the Landing, the
+ * Queue is marked `data-queue` and the captions that fade out are marked
+ * `data-landing-caption`.
  *
- * @param targets - The dialog, expanded card and collapsed card.
- * @param settle - Called when the timeline reaches its open or closed end.
- * @returns The paused timeline, at its closed end.
+ * @param refs - The refs.
+ * @returns The elements, or null when the card isn't mounted.
  */
-function buildIndexTimeline(
-  { dialog, card, origin }: IndexMotionTargets,
-  settle: (at: IndexRest) => void,
-): gsap.core.Timeline {
-  const panels = Array.from(dialog.children).filter((el) => el !== card);
+function readTargets(refs: IndexMotionRefs): IndexMotionTargets | null {
+  const { card, head, body, panel, landing } = refs;
+  if (!card.current || !head.current) return null;
 
-  const timeline = gsap.timeline({
-    paused: true,
-    defaults: { ease: "power3.inOut" },
-    onComplete: () => settle("open"),
-    onReverseComplete: () => settle("closed"),
-  });
+  const behind = landing.current;
+  const captions = behind?.querySelectorAll("[data-landing-caption]") ?? [];
 
-  const collapsed = Flip.fit(card, origin, { scale: false, getVars: true });
-  timeline.from(card, { ...collapsed, duration: GROW_DURATION });
-  if (panels.length > 0) {
-    timeline.from(panels, {
-      autoAlpha: 0,
-      x: PANEL_OFFSET,
-      duration: PANEL_DURATION,
-    });
-  }
-
-  return timeline;
+  return {
+    card: card.current,
+    head: head.current,
+    body: body.current,
+    panel: panel.current,
+    queue: behind?.querySelector<HTMLElement>("[data-queue]") ?? null,
+    captions: Array.from(captions),
+  };
 }
 
 /**
- * Runs the open timeline toward the phase's end, building it if needed. A
- * timeline already at that end settles straight away, since GSAP fires no
- * callback for a move of zero.
+ * Runs the timeline for each moving phase: opening and closing each build
+ * their own, and one that interrupts the other starts from wherever
+ * everything is. At rest, it drops the motion's inline styles.
  *
- * @param timeline - The current timeline, or null when none is running.
- * @param build - Builds a fresh timeline at its closed end.
- * @param phase - `opening` or `closing`.
- * @param settle - Called when the timeline reaches an end.
- * @returns The timeline now running.
+ * @param phase - Where the Index is in its motion.
+ * @param desktop - Whether the desktop choreography runs.
+ * @param refs - Refs to the elements the motion moves.
+ * @param dispatch - Reports when a timeline reaches its end.
  */
-function runToward(
-  timeline: gsap.core.Timeline | null,
-  build: () => gsap.core.Timeline,
-  phase: "opening" | "closing",
-  settle: (at: IndexRest) => void,
-): gsap.core.Timeline {
-  const tl = timeline ?? build();
-
-  if (phase === "opening") {
-    if (tl.progress() === 1) settle("open");
-    else tl.play();
-    return tl;
-  }
-
-  // Closing from rest: start from the open end
-  if (!timeline) tl.progress(1);
-  if (tl.progress() === 0) settle("closed");
-  else tl.reverse();
-  return tl;
-}
-
-/**
- * Finishes the close at once when the browser closes the dialog itself (as
- * on a second Esc it won't let the page hold open), since a close motion on a
- * hidden dialog would leave it unable to reopen until it ends.
- *
- * @param dialog - Ref to the Index dialog.
- * @param dispatch - Moves the Index between phases.
- */
-function useNativeCloseFinishes(
-  dialog: RefObject<HTMLDialogElement | null>,
-  dispatch: (event: IndexPhaseEvent) => void,
+function usePhaseTimelines(
+  phase: IndexPhase,
+  desktop: boolean,
+  refs: IndexMotionRefs,
+  dispatch: ActionDispatch<[IndexPhaseEvent]>,
 ) {
-  useEffect(() => {
-    const el = dialog.current;
-    if (!el) return;
+  const timeline = useRef<gsap.core.Timeline | null>(null);
+  const refsAtMount = useRef(refs);
 
-    /** Snaps closed, unless the dialog was shown again before this event ran. */
-    const handleClose = () => {
-      if (!el.open) dispatch({ type: "close", animate: false });
-    };
-    el.addEventListener("close", handleClose);
+  // Layout effect so each phase's starting styles apply before it paints
+  useLayoutEffect(() => {
+    const targets = readTargets(refsAtMount.current);
+    const running = timeline.current;
+    running?.kill();
+    timeline.current = null;
 
-    return () => el.removeEventListener("close", handleClose);
-  }, [dialog, dispatch]);
+    if (phase === "open" || phase === "closed") {
+      if (targets) clearIndexMotion(targets);
+      return;
+    }
+
+    // Without a card there is nothing to move, so arrive at once
+    const end: IndexRest = phase === "opening" ? "open" : "closed";
+    const onDone = () => dispatch({ type: "settled", at: end });
+    if (!targets) return onDone();
+
+    const build = phase === "opening" ? buildOpenTimeline : buildCloseTimeline;
+    timeline.current = build(targets, { desktop, fromRest: !running, onDone });
+  }, [phase, desktop, dispatch]);
+
+  // Stop any motion on unmount
+  useEffect(() => () => void timeline.current?.kill(), []);
 }
 
 /**
- * Animates the Index opening and closing, and decides when it's on screen.
- * The card grows in place, then the right panel fades in; closing reverses
- * it. Interrupting reverses mid-way. Without motion (reduced motion, or below
- * desktop) it switches instantly, as it does when the page loads open.
+ * Animates the Identity card expanding into the Index and collapsing back,
+ * and decides when the Index is on screen. Opening and closing each have
+ * their own timeline; a change of mind mid-way starts the other one from
+ * wherever everything is. Under reduced motion it switches instantly, as it
+ * does when the page loads open.
  *
  * @param open - Whether the Index is requested open.
- * @returns Refs for the collapsed card's wrapper (`origin`; the card is its
- * first child and is grown from), the Index dialog and its expanded card,
- * and where the Index is in its motion: whether it's shown (still true while
- * closing), settled open, and held open.
+ * @returns Refs for the card, its head and unfolding body, the Work panel
+ * and the Landing behind it, and where the Index is in its motion.
  */
 export function useIndexMotion(open: boolean) {
-  const origin = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const card = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const landingRef = useRef<HTMLDivElement>(null);
   const motionAllowed = useMotionAllowed();
   const desktop = useDesktop();
-  const animate = motionAllowed && desktop;
 
   // Start at rest in the requested state, so loading open doesn't animate
   const [phase, dispatch] = useReducer<IndexPhase, [IndexPhaseEvent]>(
     nextIndexPhase,
     open ? "open" : "closed",
   );
-  const timeline = useRef<gsap.core.Timeline | null>(null);
-  useNativeCloseFinishes(dialog, dispatch);
 
   // Follow open and close requests
   useEffect(() => {
-    dispatch({ type: open ? "open" : "close", animate });
-  }, [open, animate]);
+    dispatch({ type: open ? "open" : "close", animate: motionAllowed });
+  }, [open, motionAllowed]);
 
-  // Layout effect so the card's collapsed size applies before the first paint
-  useLayoutEffect(() => {
-    /** Reports that the timeline reached an end. */
-    const settle = (at: IndexRest) => dispatch({ type: "settled", at });
+  const refs = {
+    card: cardRef,
+    head: headRef,
+    body: bodyRef,
+    panel: panelRef,
+    landing: landingRef,
+  };
+  usePhaseTimelines(phase, desktop, refs, dispatch);
 
-    // At rest: drop the timeline and its inline styles
-    if (phase === "open" || phase === "closed") {
-      timeline.current?.revert();
-      timeline.current = null;
-      return;
-    }
-
-    // Grow from the card itself; its wrapper stretches with the grid row
-    const from = origin.current?.firstElementChild;
-    if (!dialog.current || !card.current || !(from instanceof HTMLElement)) {
-      settle(phase === "opening" ? "open" : "closed");
-      return;
-    }
-
-    const targets = {
-      dialog: dialog.current,
-      card: card.current,
-      origin: from,
-    };
-    /** Builds a fresh timeline for these targets, at its closed end. */
-    const build = () => buildIndexTimeline(targets, settle);
-    timeline.current = runToward(timeline.current, build, phase, settle);
-  }, [phase]);
-
-  // Stop any motion on unmount
-  useEffect(() => () => void timeline.current?.kill(), []);
-
-  return { origin, dialog, card, motion: toIndexMotion(phase) };
+  return {
+    cardRef,
+    headRef,
+    bodyRef,
+    panelRef,
+    landingRef,
+    motion: toIndexMotion(phase),
+  };
 }

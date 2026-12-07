@@ -2,7 +2,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
- * Opens the Index from the Landing by clicking the Identity card.
+ * Opens the Index from the Landing by clicking the Identity card's toggle.
  *
  * @param page - The Playwright page, already on the Landing.
  * @returns The Index dialog locator.
@@ -16,25 +16,46 @@ export async function openIndex(page: Page) {
 }
 
 /**
- * Reads how opaque the Project list looks, counting every ancestor up to the
- * dialog, to tell whether the right panel has faded in.
+ * Finds the Identity card's toggle, which reads "Expand" or "Close".
+ *
+ * @param page - The Playwright page on the Landing.
+ * @returns The toggle locator.
+ */
+export function cardToggle(page: Page) {
+  return page.getByRole("button", { name: /^(Expand|Close)$/ });
+}
+
+/**
+ * Finds the Identity card itself: the section holding its toggle.
+ *
+ * @param page - The Playwright page on the Landing.
+ * @returns The card locator.
+ */
+export function identityCard(page: Page) {
+  return cardToggle(page).locator("xpath=ancestor::section[1]");
+}
+
+/**
+ * Reads whether the Work panel is fully on screen: it and every ancestor up
+ * to the Index are opaque and unclipped, so its entrance has ended.
  *
  * @param page - The Playwright page with the Index open.
- * @returns The Project list's effective opacity, from 0 to 1.
+ * @returns True once the Work panel has fully arrived.
  */
-export async function projectListOpacity(page: Page) {
+export async function workFullyShown(page: Page) {
   return (
     page
       .getByRole("dialog", { name: "Index" })
       // Hidden too: a fully faded-out panel is also visibility: hidden
       .getByRole("region", { name: "Work", includeHidden: true })
       .evaluate((el) => {
-        let opacity = 1;
         for (let node: Element | null = el; node; node = node.parentElement) {
-          opacity *= Number(getComputedStyle(node).opacity);
-          if (node.tagName === "DIALOG") break;
+          const style = getComputedStyle(node);
+          if (Number(style.opacity) !== 1) return false;
+          if (style.clipPath !== "none") return false;
+          if (node.getAttribute("role") === "dialog") break;
         }
-        return opacity;
+        return true;
       })
   );
 }

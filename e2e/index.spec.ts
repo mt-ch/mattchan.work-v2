@@ -2,7 +2,12 @@
 import { expect, test } from "@playwright/test";
 
 // Local modules
-import { openIndex } from "./index-helpers";
+import {
+  cardToggle,
+  identityCard,
+  openIndex,
+  workFullyShown,
+} from "./index-helpers";
 
 test("clicking the Identity card opens the Index and adds ?index", async ({
   page,
@@ -13,9 +18,84 @@ test("clicking the Identity card opens the Index and adds ?index", async ({
   await expect(page).toHaveURL(/\?index$/);
 });
 
-test("Esc closes the Index and focus goes back to the card", async ({
+test("the Identity card is the same element before and after opening", async ({
   page,
 }) => {
+  await page.goto("/");
+  const before = await identityCard(page).elementHandle();
+
+  const index = await openIndex(page);
+  const after = await index
+    .getByRole("button", { name: "Close" })
+    .locator("xpath=ancestor::section[1]")
+    .elementHandle();
+
+  expect(await page.evaluate(([a, b]) => a === b, [before, after])).toBe(true);
+});
+
+test("expanded, the card keeps its place, width and everything it showed", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const card = identityCard(page);
+  const collapsed = await card.boundingBox();
+  const shown = (await card.innerText()).replace(/expand/i, "").trim();
+
+  await openIndex(page);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
+
+  const expanded = await card.boundingBox();
+  if (!collapsed || !expanded) throw new Error("Card not laid out");
+  expect(expanded.x).toBeCloseTo(collapsed.x, 0);
+  expect(expanded.y).toBeCloseTo(collapsed.y, 0);
+  expect(expanded.width).toBeCloseTo(collapsed.width, 0);
+  expect(expanded.height).toBeGreaterThan(collapsed.height);
+
+  // Name, headline, availability and email all stay, in the same order
+  const text = (await card.innerText()).replace(/close/i, "").trim();
+  expect(text.startsWith(shown)).toBe(true);
+});
+
+test("the toggle reads Expand then Close, and keeps focus", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const toggle = cardToggle(page);
+  await expect(toggle).toHaveText("Expand");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+  await toggle.click();
+
+  await expect(toggle).toHaveText("Close");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+
+  await expect(page.getByRole("dialog", { name: "Index" })).toBeHidden();
+  await expect(page).not.toHaveURL(/\?index/);
+  await expect(toggle).toHaveText("Expand");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toBeFocused();
+});
+
+test("the rest of the Landing is inert while the Index is open", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const queue = page.getByRole("heading", { name: /selected work/i });
+  const isInert = () => queue.evaluate((el) => el.closest("[inert]") !== null);
+  expect(await isInert()).toBe(false);
+
+  const index = await openIndex(page);
+  expect(await isInert()).toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(index).toBeHidden();
+  expect(await isInert()).toBe(false);
+});
+
+test("Esc closes the Index and focus stays on the toggle", async ({ page }) => {
   await page.goto("/");
   const index = await openIndex(page);
 
@@ -24,16 +104,6 @@ test("Esc closes the Index and focus goes back to the card", async ({
   await expect(index).toBeHidden();
   await expect(page).not.toHaveURL(/\?index/);
   await expect(page.getByRole("button", { name: "Expand" })).toBeFocused();
-});
-
-test("Minimize closes the Index", async ({ page }) => {
-  await page.goto("/");
-  const index = await openIndex(page);
-
-  await index.getByRole("button", { name: "Minimize" }).click();
-
-  await expect(index).toBeHidden();
-  await expect(page).not.toHaveURL(/\?index/);
 });
 
 test("the back button closes the Index", async ({ page }) => {
@@ -68,7 +138,7 @@ test("the Index holds the card and the Work list, with no Preview", async ({
   const index = page.getByRole("dialog", { name: "Index" });
   await expect(index).toBeVisible();
 
-  await expect(index.getByRole("heading", { name: "Work" })).toBeVisible();
+  await expect(index.getByRole("region", { name: "Work" })).toBeVisible();
   await expect(index.getByRole("region", { name: "Preview" })).toHaveCount(0);
   await expect(index.getByRole("list", { name: "Disciplines" })).toHaveCount(0);
   await expect(index.getByRole("link", { name: /résumé|resume/i })).toHaveCount(
@@ -84,12 +154,12 @@ test("the expanded card shows About with the bio's links", async ({ page }) => {
   test.skip((await about.count()) === 0, "Needs an About bio in Sanity");
 
   // About sits below the card header
-  const minimize = await index
-    .getByRole("button", { name: "Minimize" })
+  const close = await index
+    .getByRole("button", { name: "Close" })
     .boundingBox();
   const aboutBox = await about.boundingBox();
-  if (!minimize || !aboutBox) throw new Error("Card or About not laid out");
-  expect(minimize.y + minimize.height).toBeLessThanOrEqual(aboutBox.y);
+  if (!close || !aboutBox) throw new Error("Card or About not laid out");
+  expect(close.y + close.height).toBeLessThanOrEqual(aboutBox.y);
 
   // Every link written in the bio has a working href, red and underlined
   const links = about.getByRole("link");
@@ -147,63 +217,4 @@ test("the New piece sits at the foot of the expanded card", async ({
   expect(
     Math.abs(newBox.y + newBox.height - (work.y + work.height)),
   ).toBeLessThan(2);
-});
-
-test.describe("on a mobile viewport", () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test("the Index is a full-screen sheet: card, then Work", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const index = await openIndex(page);
-
-    // The sheet covers the whole viewport
-    expect(await index.boundingBox()).toEqual({
-      x: 0,
-      y: 0,
-      width: 390,
-      height: 844,
-    });
-
-    // The card spans the sheet's width and sits above Work
-    const minimize = await index
-      .getByRole("button", { name: "Minimize" })
-      .boundingBox();
-    const list = await index
-      .getByRole("region", { name: "Work" })
-      .boundingBox();
-    if (!minimize || !list) throw new Error("Card or Work not laid out");
-
-    expect(minimize.y + minimize.height).toBeLessThanOrEqual(list.y);
-    expect(minimize.x + minimize.width).toBeGreaterThan(
-      list.x + list.width - 40,
-    );
-  });
-
-  test("About shows in the card, above Work", async ({ page }) => {
-    await page.goto("/");
-    const index = await openIndex(page);
-    const about = index.getByRole("region", { name: "About" });
-    test.skip((await about.count()) === 0, "Needs an About bio in Sanity");
-
-    await expect(about).toBeVisible();
-    const aboutBox = await about.boundingBox();
-    const list = await index
-      .getByRole("region", { name: "Work" })
-      .boundingBox();
-    if (!aboutBox || !list) throw new Error("About or Work not laid out");
-
-    expect(aboutBox.y + aboutBox.height).toBeLessThanOrEqual(list.y);
-  });
-
-  test("Minimize closes the Index", async ({ page }) => {
-    await page.goto("/");
-    const index = await openIndex(page);
-
-    await index.getByRole("button", { name: "Minimize" }).click();
-
-    await expect(index).toBeHidden();
-    await expect(page).not.toHaveURL(/\?index/);
-  });
 });
