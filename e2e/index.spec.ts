@@ -77,3 +77,54 @@ test("a Project list row goes to its Work page", async ({ page }) => {
 
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
+
+test.describe("on a mobile viewport", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the Index is a full-screen sheet: card, then the Project list", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const index = await openIndex(page);
+
+    // The sheet covers the whole viewport
+    expect(await index.boundingBox()).toEqual({
+      x: 0,
+      y: 0,
+      width: 390,
+      height: 844,
+    });
+
+    // The card spans the sheet's width and sits above the Project list
+    const minimize = await index
+      .getByRole("button", { name: "Minimize" })
+      .boundingBox();
+    const list = await index
+      .getByRole("region", { name: "Project list" })
+      .boundingBox();
+    if (!minimize || !list)
+      throw new Error("Card or Project list not laid out");
+
+    expect(minimize.y + minimize.height).toBeLessThanOrEqual(list.y);
+    expect(minimize.x + minimize.width).toBeGreaterThan(
+      list.x + list.width - 40,
+    );
+  });
+
+  test("the Index has no Preview", async ({ page }) => {
+    await page.goto("/");
+    const index = await openIndex(page);
+
+    await expect(index.getByRole("region", { name: "Preview" })).toBeHidden();
+  });
+
+  test("Minimize closes the Index", async ({ page }) => {
+    await page.goto("/");
+    const index = await openIndex(page);
+
+    await index.getByRole("button", { name: "Minimize" }).click();
+
+    await expect(index).toBeHidden();
+    await expect(page).not.toHaveURL(/\?index/);
+  });
+});

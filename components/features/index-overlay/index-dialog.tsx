@@ -58,7 +58,7 @@ function ExpandedCard({
   onMinimize: () => void;
 }) {
   return (
-    <section className="flex flex-col self-start overflow-hidden rounded-sm bg-foreground lg:col-span-4">
+    <section className="flex shrink-0 flex-col overflow-hidden rounded-sm bg-foreground lg:col-span-4 lg:self-start">
       <div className="flex items-start justify-between gap-xs p-xs">
         <div className="flex flex-col">
           <h2 className="type-mono-caption text-surface">{name}</h2>
@@ -81,7 +81,8 @@ function ExpandedCard({
 /**
  * The Index: an opaque overlay on the Landing holding the expanded Identity
  * card on the left and the Project list on the right, which scrolls in its
- * own column.
+ * own column. Below lg it is one full-screen sheet that stacks the card above
+ * the Project list in a single scroll.
  *
  * @param props.open - Whether the Index is open.
  * @param props.onClose - Closes the Index (Minimize, Esc).
