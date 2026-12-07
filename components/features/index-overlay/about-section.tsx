@@ -1,11 +1,12 @@
 // React and Next.js
-import { useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // Third-party libraries
 import { PortableText, type PortableTextComponents } from "next-sanity";
 
 // Local modules
 import type { AboutBio } from "./index-view";
+import { LabelledSection } from "./labelled-section";
 
 /**
  * A link written in the bio, in red and underlined. Web links open in a new
@@ -54,21 +55,16 @@ const components: PortableTextComponents = {
  * @returns The section, or nothing without a bio.
  */
 export function AboutSection({ bio }: { bio: AboutBio | null }) {
-  const headingId = useId();
   if (!bio) return null;
 
   return (
-    <section
-      aria-labelledby={headingId}
+    <LabelledSection
+      label="About"
       className="flex flex-col gap-sm border-t border-muted p-xs"
     >
-      <h3 id={headingId} className="type-mono-caption text-muted">
-        About
-      </h3>
-
       <div className="type-mono-caption flex flex-col gap-xs text-surface">
         <PortableText value={bio} components={components} />
       </div>
-    </section>
+    </LabelledSection>
   );
 }

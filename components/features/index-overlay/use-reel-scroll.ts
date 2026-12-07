@@ -16,7 +16,7 @@ import { gsap } from "gsap";
 import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 
 // Local modules
-import { advanceReel, reelCopies } from "./reel-marquee";
+import { advanceReel, reelCopies } from "./reel-scroll";
 import { reelConfig } from "./config";
 
 /**
@@ -24,7 +24,7 @@ import { reelConfig } from "./config";
  * copy count in step as either resizes.
  *
  * @param reel - Ref to the Reel's scroller; each child is one copy.
- * @param enabled - Whether the marquee runs; one copy otherwise.
+ * @param enabled - Whether the Reel scrolls by itself; one copy otherwise.
  * @returns How many copies to render, and one copy's width in px.
  */
 function useCopies(reel: RefObject<HTMLDivElement | null>, enabled: boolean) {
@@ -91,9 +91,9 @@ function watchVisitorScroll(
  *
  * @param reel - Ref to the Reel's scroller.
  * @param setWidth - One copy's width in px.
- * @param enabled - Whether the marquee runs.
+ * @param enabled - Whether the Reel scrolls by itself.
  */
-function useMarqueeTicker(
+function useScrollTicker(
   reel: RefObject<HTMLDivElement | null>,
   setWidth: number,
   enabled: boolean,
@@ -102,18 +102,23 @@ function useMarqueeTicker(
     const el = reel.current;
     if (!enabled || !el) return;
 
-    const { marqueeSpeed, marqueeResumeDelay: resumeDelay } = reelConfig;
+    const { scrollSpeedPxPerS, scrollResumeDelayMs } = reelConfig;
     let offset = el.scrollLeft;
     let holding = false;
     let heldUntil = 0;
 
-    /** Steps the marquee on, unless the visitor has the Reel. */
+    /**
+     * Steps the Reel on, unless the visitor has it.
+     *
+     * @param _time - GSAP's clock in seconds; unused.
+     * @param deltaMs - Ms since the last tick.
+     */
     const tick = (_time: number, deltaMs: number) => {
       if (holding || performance.now() < heldUntil) {
         offset = el.scrollLeft;
         return;
       }
-      offset = advanceReel(offset, deltaMs / 1000, marqueeSpeed, setWidth);
+      offset = advanceReel(offset, deltaMs / 1000, scrollSpeedPxPerS, setWidth);
       el.scrollLeft = offset;
     };
     gsap.ticker.add(tick);
@@ -124,7 +129,7 @@ function useMarqueeTicker(
       () => void (holding = true),
       () => {
         holding = false;
-        heldUntil = performance.now() + resumeDelay * 1000;
+        heldUntil = performance.now() + scrollResumeDelayMs;
       },
     );
 
@@ -136,19 +141,21 @@ function useMarqueeTicker(
 }
 
 /**
- * Runs the Reel's marquee: a slow, seamless horizontal scroll that loops by
+ * Scrolls the Reel by itself: a slow, seamless horizontal scroll that loops by
  * laying copies of the frames end to end, at the speed set in config. The
- * visitor can still scroll or swipe it. Under reduced motion it stays still
- * with one copy, and scrolls only by hand.
+ * visitor can still scroll or swipe it. Under reduced motion, or when the
+ * Reel is too short to loop without a gap, it stays still with one copy and
+ * scrolls only by hand.
  *
  * @returns A ref for the Reel's scroller, and how many copies of the frames to render inside it.
  */
-export function useReelMarquee() {
+export function useReelScroll() {
   const reel = useRef<HTMLDivElement>(null);
   const enabled = useMotionAllowed();
 
   const { copies, setWidth } = useCopies(reel, enabled);
-  useMarqueeTicker(reel, setWidth, enabled);
+  // One copy can't loop, so the Reel sits still
+  useScrollTicker(reel, setWidth, enabled && copies > 1);
 
   return { reel, copies };
 }

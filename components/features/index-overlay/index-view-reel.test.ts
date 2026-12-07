@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 // Local modules
-import { toIndexView } from "./index-view";
+import { canRowOpen, toIndexView } from "./index-view";
 import {
   imageCell,
   project,
@@ -18,7 +18,8 @@ import {
  * @returns The Project list row.
  */
 const rowWithStory = (story: ReturnType<typeof storyRow>[]) =>
-  toIndexView({ about: null, projects: [project({ story })] }).rows[0];
+  toIndexView({ about: null, projects: [project({ story })], pieces: [] })
+    .rows[0];
 
 describe("toIndexView Reel frames", () => {
   it("takes every image and video cell in story order, skipping text cells", () => {
@@ -64,14 +65,15 @@ describe("toIndexView Reel frames", () => {
   });
 
   it("marks a row with frames as able to open", () => {
-    expect(rowWithStory([storyRow("r1", imageCell("i1"))]).canOpen).toBe(true);
+    expect(canRowOpen(rowWithStory([storyRow("r1", imageCell("i1"))]))).toBe(
+      true,
+    );
   });
 
   it("marks a row with no frames as unable to open", () => {
-    expect(rowWithStory([storyRow("r1", textCell("t1"))])).toMatchObject({
-      frames: [],
-      canOpen: false,
-    });
-    expect(rowWithStory([]).canOpen).toBe(false);
+    expect(canRowOpen(rowWithStory([storyRow("r1", textCell("t1"))]))).toBe(
+      false,
+    );
+    expect(canRowOpen(rowWithStory([]))).toBe(false);
   });
 });

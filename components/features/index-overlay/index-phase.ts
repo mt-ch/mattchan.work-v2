@@ -58,3 +58,27 @@ export function nextIndexPhase(
 export function isIndexShown(phase: IndexPhase): boolean {
   return phase !== "closed";
 }
+
+/** Where the Index is in its open and close motion, as its contents see it. */
+export type IndexMotion = {
+  /** Whether the Index is on screen, including while it closes. */
+  shown: boolean;
+  /** Whether the open motion has settled with the Index open. */
+  settled: boolean;
+  /** Whether the Index is on screen and not closing, so it's open or opening. */
+  heldOpen: boolean;
+};
+
+/**
+ * Describes a phase for the Index's contents.
+ *
+ * @param phase - The current phase.
+ * @returns Whether the Index is shown, settled open, and held open.
+ */
+export function toIndexMotion(phase: IndexPhase): IndexMotion {
+  return {
+    shown: isIndexShown(phase),
+    settled: phase === "open",
+    heldOpen: phase === "opening" || phase === "open",
+  };
+}

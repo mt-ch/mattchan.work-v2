@@ -1,28 +1,38 @@
 /**
- * Which Project list row is open, showing its Reel, and whether the cycle
- * through the rows is paused because the visitor is hovering or focusing one.
+ * Which Project list row is open, showing its Reel, and whether the pointer
+ * or focus is in the Project list. Either one pauses the cycle.
  */
 export type ReelCycle = {
   /** Key of the open row, or null when no row can open. */
   open: string | null;
-  paused: boolean;
+  /** Whether the pointer is over the Project list. */
+  hovered: boolean;
+  /** Whether focus is inside the Project list. */
+  focused: boolean;
 };
 
+/** How the visitor reached or left the Project list. */
+export type ReelCycleInput = "pointer" | "focus";
+
 /**
- * What moves the cycle: a row hovered or focused, the pointer or focus
- * leaving the Project list, a dwell passing, or the Index reopening.
+ * What moves the cycle: the pointer or focus entering a row or leaving the
+ * Project list, a dwell passing, or the Index reopening.
  */
 export type ReelCycleEvent =
-  | { type: "hover"; key: string }
-  | { type: "leave" }
+  | { type: "enter"; key: string; by: ReelCycleInput }
+  | { type: "leave"; by: ReelCycleInput }
   | { type: "tick" }
   | { type: "reset" };
 
+/** The state field each input sets while it's in the Project list. */
+const HELD_BY = { pointer: "hovered", focus: "focused" } as const;
+
 /**
- * The cycle after an event. Hovering a row opens it and pauses; a row that
+ * The cycle after an event. Entering a row opens it and pauses; a row that
  * can't open still pauses but leaves the open row as it was. Leaving resumes
- * from the open row. A tick opens the next row that can open, wrapping round,
- * unless paused. Resetting opens the first row that can open.
+ * from the open row once neither the pointer nor focus is in the list. A tick
+ * opens the next row that can open, wrapping round, unless paused. Resetting
+ * opens the first row that can open.
  *
  * @param state - The current cycle.
  * @param event - What happened.
@@ -35,22 +45,33 @@ export function nextReelCycle(
   openable: readonly string[],
 ): ReelCycle {
   switch (event.type) {
-    case "hover":
+    case "enter":
       return {
+        ...state,
         open: openable.includes(event.key) ? event.key : state.open,
-        paused: true,
+        [HELD_BY[event.by]]: true,
       };
 
     case "leave":
-      return { ...state, paused: false };
+      return { ...state, [HELD_BY[event.by]]: false };
 
     case "tick":
-      if (state.paused || openable.length === 0) return state;
+      if (isReelCyclePaused(state) || openable.length === 0) return state;
       return { ...state, open: nextOpenable(state.open, openable) };
 
     case "reset":
       return startReelCycle(openable);
   }
+}
+
+/**
+ * Whether the cycle is paused, because the pointer or focus is in the list.
+ *
+ * @param state - The cycle.
+ * @returns True while either is in the Project list.
+ */
+export function isReelCyclePaused(state: ReelCycle): boolean {
+  return state.hovered || state.focused;
 }
 
 /**
@@ -75,5 +96,5 @@ function nextOpenable(open: string | null, openable: readonly string[]) {
  * @returns The starting cycle.
  */
 export function startReelCycle(openable: readonly string[]): ReelCycle {
-  return { open: openable[0] ?? null, paused: false };
+  return { open: openable[0] ?? null, hovered: false, focused: false };
 }

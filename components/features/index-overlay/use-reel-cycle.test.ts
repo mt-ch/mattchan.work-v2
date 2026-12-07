@@ -4,13 +4,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Local modules
 import { reelConfig } from "./config";
+import type { IndexMotion } from "./index-phase";
 import type { ProjectRow } from "./index-view";
+import type { ReelFrame } from "./reel-frames";
 import { useReelCycle } from "./use-reel-cycle";
 
-/** Rows a, c and d can open; b can't. */
+/** Rows a, c and d have a Reel, so can open; b has none. */
 const ROWS = ["a", "b", "c", "d"].map(
-  (key) => ({ key, canOpen: key !== "b" }) as ProjectRow,
+  (key) =>
+    ({ key, frames: key === "b" ? [] : [{} as ReelFrame] }) as ProjectRow,
 );
+
+/** The Index settled open. */
+const OPEN: IndexMotion = { shown: true, settled: true, heldOpen: true };
 
 /** The dwell, in ms. */
 const DWELL = reelConfig.dwellMs;
@@ -47,15 +53,13 @@ function setTabHidden(hidden: boolean) {
 /**
  * Renders the hook with the Index shown.
  *
- * @param settled - Whether the open motion has settled.
+ * @param motion - Where the Index is in its motion; settled open by default.
  * @returns The render result.
  */
-function renderCycle(settled = true) {
-  return renderHook(
-    (props: { settled: boolean }) =>
-      useReelCycle(ROWS, { shown: true, settled: props.settled }),
-    { initialProps: { settled } },
-  );
+function renderCycle(motion: IndexMotion = OPEN) {
+  return renderHook((index: IndexMotion) => useReelCycle(ROWS, index), {
+    initialProps: motion,
+  });
 }
 
 /**
@@ -101,13 +105,36 @@ describe("useReelCycle auto-cycle", () => {
     expect(result.current.open).toBe("d");
   });
 
+  it("starts from the first row again when reopened during the close motion", () => {
+    const { result, rerender } = renderCycle();
+    wait(DWELL);
+    expect(result.current.open).toBe("c");
+
+    // The row holds while closing, so the close motion doesn't jump
+    rerender({ shown: true, settled: false, heldOpen: false });
+    expect(result.current.open).toBe("c");
+
+    rerender({ ...OPEN, settled: false });
+    expect(result.current.open).toBe("a");
+  });
+
+  it("stays paused while focus is in the list after the pointer leaves", () => {
+    const { result } = renderCycle();
+
+    act(() => result.current.enter("c", "focus"));
+    act(() => result.current.enter("c", "pointer"));
+    act(() => result.current.leave("pointer"));
+    wait(DWELL * 2);
+    expect(result.current.open).toBe("c");
+  });
+
   it("waits for the open motion to settle", () => {
-    const { result, rerender } = renderCycle(false);
+    const { result, rerender } = renderCycle({ ...OPEN, settled: false });
 
     wait(DWELL * 2);
     expect(result.current.open).toBe("a");
 
-    rerender({ settled: true });
+    rerender(OPEN);
     wait(DWELL);
     expect(result.current.open).toBe("c");
   });
@@ -135,11 +162,11 @@ describe("useReelCycle auto-cycle", () => {
   it("gives a full dwell after the visitor leaves the list", () => {
     const { result } = renderCycle();
 
-    act(() => result.current.hover("c"));
+    act(() => result.current.enter("c", "pointer"));
     wait(DWELL * 2);
     expect(result.current.open).toBe("c");
 
-    act(() => result.current.leave());
+    act(() => result.current.leave("pointer"));
     wait(DWELL - 1);
     expect(result.current.open).toBe("c");
     wait(1);

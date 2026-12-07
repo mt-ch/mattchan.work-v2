@@ -100,6 +100,7 @@ describe("toIndexView", () => {
           dateCompleted: "2021-11-30",
         }),
       ],
+      pieces: [],
     });
 
     expect(rows).toEqual([
@@ -110,7 +111,6 @@ describe("toIndexView", () => {
         disciplineLabel: "Product design",
         year: "2024",
         frames: [],
-        canOpen: false,
       },
       {
         key: "p2",
@@ -119,7 +119,6 @@ describe("toIndexView", () => {
         disciplineLabel: "Engineering",
         year: "2021",
         frames: [],
-        canOpen: false,
       },
     ]);
   });
@@ -128,19 +127,23 @@ describe("toIndexView", () => {
     const { rows } = toIndexView({
       about: null,
       projects: [project({ dateCompleted: null })],
+      pieces: [],
     });
 
     expect(rows[0].year).toBe("Ongoing");
   });
 
   it("has no rows when there are no Projects", () => {
-    expect(toIndexView({ about: null, projects: [] }).rows).toEqual([]);
+    expect(toIndexView({ about: null, projects: [], pieces: [] }).rows).toEqual(
+      [],
+    );
   });
 
   it("joins several disciplines into one label", () => {
     const { rows } = toIndexView({
       about: null,
       projects: [project({ discipline: ["Product design", "Engineering"] })],
+      pieces: [],
     });
 
     expect(rows[0].disciplineLabel).toBe("Product design, Engineering");
@@ -150,6 +153,7 @@ describe("toIndexView", () => {
     const { rows } = toIndexView({
       about: null,
       projects: [project({ discipline: null })],
+      pieces: [],
     });
 
     expect(rows[0].disciplineLabel).toBe("");
@@ -159,6 +163,7 @@ describe("toIndexView", () => {
     const { rows } = toIndexView({
       about: null,
       projects: [project({ slug: null }), project({ _id: "p2" })],
+      pieces: [],
     });
 
     expect(rows.map((row) => row.key)).toEqual(["p2"]);
@@ -168,6 +173,7 @@ describe("toIndexView", () => {
     const view = toIndexView({
       about: about({ name: "Matt Chan", headline: "Designer and engineer" }),
       projects: [],
+      pieces: [],
     });
 
     expect(view).toMatchObject({
@@ -177,7 +183,7 @@ describe("toIndexView", () => {
   });
 
   it("has an empty name and headline when there is no About", () => {
-    const view = toIndexView({ about: null, projects: [] });
+    const view = toIndexView({ about: null, projects: [], pieces: [] });
 
     expect(view).toMatchObject({ name: "", headline: "" });
   });
@@ -191,15 +197,21 @@ describe("toIndexView", () => {
       },
     ];
 
-    const view = toIndexView({ about: about({ bio }), projects: [] });
+    const view = toIndexView({
+      about: about({ bio }),
+      projects: [],
+      pieces: [],
+    });
 
     expect(view.bio).toEqual(bio);
   });
 
   it("has no bio when About has none, so the About section hides", () => {
-    expect(toIndexView({ about: null, projects: [] }).bio).toBeNull();
     expect(
-      toIndexView({ about: about({ bio: [] }), projects: [] }).bio,
+      toIndexView({ about: null, projects: [], pieces: [] }).bio,
+    ).toBeNull();
+    expect(
+      toIndexView({ about: about({ bio: [] }), projects: [], pieces: [] }).bio,
     ).toBeNull();
   });
 });

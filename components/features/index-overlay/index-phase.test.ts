@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 // Local modules
-import { isIndexShown, nextIndexPhase } from "./index-phase";
+import { isIndexShown, nextIndexPhase, toIndexMotion } from "./index-phase";
 
 describe("nextIndexPhase", () => {
   it("animates open and settles open", () => {
@@ -90,5 +90,24 @@ describe("isIndexShown", () => {
     expect(isIndexShown("opening")).toBe(true);
     expect(isIndexShown("open")).toBe(true);
     expect(isIndexShown("closing")).toBe(true);
+  });
+});
+
+describe("toIndexMotion", () => {
+  it("is settled only at rest open", () => {
+    expect(toIndexMotion("open").settled).toBe(true);
+    expect(toIndexMotion("opening").settled).toBe(false);
+    expect(toIndexMotion("closing").settled).toBe(false);
+  });
+
+  it("is held open while opening or open, not while closing", () => {
+    expect(toIndexMotion("opening").heldOpen).toBe(true);
+    expect(toIndexMotion("open").heldOpen).toBe(true);
+    expect(toIndexMotion("closing")).toEqual({
+      shown: true,
+      settled: false,
+      heldOpen: false,
+    });
+    expect(toIndexMotion("closed").heldOpen).toBe(false);
   });
 });

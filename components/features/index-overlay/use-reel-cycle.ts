@@ -1,44 +1,45 @@
 "use client";
 
 // React and Next.js
-import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useState,
+} from "react";
 
 // Local modules
-import type { ProjectRow } from "./index-view";
+import type { IndexMotion } from "./index-phase";
+import { canRowOpen, type ProjectRow } from "./index-view";
 import {
+  isReelCyclePaused,
   nextReelCycle,
   startReelCycle,
   type ReelCycle,
   type ReelCycleEvent,
+  type ReelCycleInput,
 } from "./reel-cycle";
-import { useReelTicker } from "./use-reel-ticker";
-
-/** Where the Index is in its open and close motion. */
-type IndexState = {
-  /** Whether the Index is on screen, including while it closes. */
-  shown: boolean;
-  /** Whether the open motion has settled with the Index open. */
-  settled: boolean;
-};
+import { useCycleTimer } from "./use-cycle-timer";
 
 /**
  * Drives which Project list row is open. The first row that can open starts
  * open and, once the Index's open motion has settled, the open row moves on
- * every dwell. Hovering or focusing a row opens it and pauses the cycle. Once
- * the Index has fully closed the cycle resets, so reopening starts from the
- * first row again.
+ * every dwell. The pointer or focus entering a row opens it, and the cycle
+ * stays paused until neither is in the list. Each time the Index heads open,
+ * even part way through closing, the cycle starts from the first row again.
  *
  * @param rows - The Project list rows, in order.
  * @param index - Where the Index is in its open and close motion.
- * @returns The open row's key, whether the cycle is paused, handlers for
- * hovering a row and leaving the list, and a callback ref for the list.
+ * @returns The open row's key, handlers for the pointer or focus entering a
+ * row and leaving the list, and a callback ref for the list.
  */
 export function useReelCycle(
   rows: ProjectRow[],
-  { shown, settled }: IndexState,
+  { settled, heldOpen }: IndexMotion,
 ) {
   const openable = useMemo(
-    () => rows.filter((row) => row.canOpen).map((row) => row.key),
+    () => rows.filter(canRowOpen).map((row) => row.key),
     [rows],
   );
 
@@ -49,21 +50,24 @@ export function useReelCycle(
     startReelCycle,
   );
 
-  // Reset while hidden so the close motion doesn't show the row jumping
-  useEffect(() => {
-    if (!shown) dispatch({ type: "reset" });
-  }, [shown]);
+  // Reset as the Index heads open, before paint; the close motion keeps its row
+  useLayoutEffect(() => {
+    if (heldOpen) dispatch({ type: "reset" });
+  }, [heldOpen]);
 
-  // Below lg the ticker watches the list to tick only while it's on screen
+  // Below lg the timer watches the list to tick only while it's on screen
   const [list, listRef] = useState<Element | null>(null);
   const tick = useCallback(() => dispatch({ type: "tick" }), []);
-  useReelTicker(list, settled && !cycle.paused, tick);
+  useCycleTimer(list, settled && !isReelCyclePaused(cycle), tick);
 
-  const hover = useCallback(
-    (key: string) => dispatch({ type: "hover", key }),
+  const enter = useCallback(
+    (key: string, by: ReelCycleInput) => dispatch({ type: "enter", key, by }),
     [],
   );
-  const leave = useCallback(() => dispatch({ type: "leave" }), []);
+  const leave = useCallback(
+    (by: ReelCycleInput) => dispatch({ type: "leave", by }),
+    [],
+  );
 
-  return { open: cycle.open, paused: cycle.paused, hover, leave, listRef };
+  return { open: cycle.open, enter, leave, listRef };
 }

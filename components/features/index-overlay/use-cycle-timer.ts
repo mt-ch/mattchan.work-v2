@@ -19,6 +19,7 @@ function usePageVisible() {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
+    /** Reads whether the tab is visible now. */
     const sync = () => setVisible(document.visibilityState !== "hidden");
 
     sync();
@@ -58,15 +59,15 @@ function useInView(element: Element | null, enabled: boolean) {
 }
 
 /**
- * Calls `onTick` once every dwell while the cycle should run: when the caller
- * says so, motion is allowed, the tab is visible and, below `lg`, the list is
- * on screen. Each time it starts running again it waits a full dwell.
+ * The Project list cycle's timer: calls `onTick` once every dwell while the
+ * cycle should run: when the caller says so, motion is allowed, the tab is
+ * visible and, below `lg`, the list is on screen. Each time it starts running again it waits a full dwell.
  *
  * @param list - The Project list element, or null before it mounts.
  * @param running - Whether the caller wants the cycle to run.
  * @param onTick - Moves the cycle on; must be stable across renders.
  */
-export function useReelTicker(
+export function useCycleTimer(
   list: Element | null,
   running: boolean,
   onTick: () => void,

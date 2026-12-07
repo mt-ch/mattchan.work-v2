@@ -25,7 +25,8 @@ const ROW_EASE = "power3.inOut";
  * @returns The running tween.
  */
 function tweenRow(el: HTMLElement, open: boolean, onClosed: () => void) {
-  const { rowDuration: duration } = reelConfig;
+  // GSAP takes seconds
+  const duration = reelConfig.rowDurationMs / 1000;
 
   if (!open) {
     return gsap.to(el, {

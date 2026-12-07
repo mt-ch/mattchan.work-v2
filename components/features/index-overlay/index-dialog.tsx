@@ -8,6 +8,7 @@ import { IdentityHeader } from "@/components/layout/identity-header";
 
 // Local modules
 import { AboutSection } from "./about-section";
+import type { IndexMotion } from "./index-phase";
 import type {
   AboutBio,
   IndexView,
@@ -129,8 +130,7 @@ function ExpandedCard({
 
 /** Props for {@link IndexDialog}. */
 type IndexDialogProps = {
-  open: boolean;
-  settled: boolean;
+  motion: IndexMotion;
   onClose: () => void;
   view: IndexView;
   dialogRef: RefObject<HTMLDialogElement | null>;
@@ -143,8 +143,7 @@ type IndexDialogProps = {
  * "Work", which scrolls in its own column. Below lg it is one full-screen
  * sheet that stacks the card above Work in a single scroll.
  *
- * @param props.open - Whether the Index is on screen, including while it animates closed.
- * @param props.settled - Whether the open motion has settled with the Index open.
+ * @param props.motion - Where the Index is in its open and close motion; it's on screen while shown, including while it animates closed.
  * @param props.onClose - Closes the Index (Minimize, Esc).
  * @param props.view - The Index's display data.
  * @param props.dialogRef - Ref to the dialog, shared with the open motion.
@@ -152,14 +151,13 @@ type IndexDialogProps = {
  * @returns The Index dialog.
  */
 export function IndexDialog({
-  open,
-  settled,
+  motion,
   onClose,
   view,
   dialogRef,
   cardRef,
 }: IndexDialogProps) {
-  useModalDialog(dialogRef, open, onClose);
+  useModalDialog(dialogRef, motion.shown, onClose);
 
   return (
     <dialog
@@ -176,7 +174,7 @@ export function IndexDialog({
         onMinimize={onClose}
       />
 
-      <ProjectPanel rows={view.rows} shown={open} settled={settled} />
+      <ProjectPanel rows={view.rows} index={motion} />
     </dialog>
   );
 }

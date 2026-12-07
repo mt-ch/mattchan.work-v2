@@ -4,7 +4,9 @@
 import type { FocusEvent } from "react";
 
 // Local modules
+import type { IndexMotion } from "./index-phase";
 import type { ProjectRow } from "./index-view";
+import type { ReelCycleInput } from "./reel-cycle";
 import { RowReel } from "./row-reel";
 import { useReelCycle } from "./use-reel-cycle";
 import { WorkLink } from "./work-link";
@@ -14,17 +16,17 @@ import { WorkLink } from "./work-link";
  *
  * @param props.row - The row.
  * @param props.isOpen - Whether this is the open row.
- * @param props.onHover - Called with the row's key when it is hovered or focused.
+ * @param props.onEnter - Called with the row's key and how it was reached when the pointer enters it or it is focused.
  * @returns The list item.
  */
 function ProjectListRow({
   row,
   isOpen,
-  onHover,
+  onEnter,
 }: {
   row: ProjectRow;
   isOpen: boolean;
-  onHover: (key: string) => void;
+  onEnter: (key: string, by: ReelCycleInput) => void;
 }) {
   return (
     <li data-open={isOpen} className="border-b border-muted/30">
@@ -33,7 +35,8 @@ function ProjectListRow({
         title={row.title}
         year={row.year}
         disciplines={row.disciplineLabel}
-        onHover={() => onHover(row.key)}
+        onHover={() => onEnter(row.key, "pointer")}
+        onFocus={() => onEnter(row.key, "focus")}
       >
         <RowReel open={isOpen} frames={row.frames} />
       </WorkLink>
@@ -47,27 +50,25 @@ function ProjectListRow({
  * hovering or focusing a row opens it.
  *
  * @param props.rows - The rows to show, in order.
- * @param props.shown - Whether the Index is on screen, including while it closes.
- * @param props.settled - Whether the open motion has settled with the Index open.
+ * @param props.index - Where the Index is in its open and close motion.
  * @returns The list.
  */
 export function ProjectList({
   rows,
-  shown,
-  settled,
+  index,
 }: {
   rows: ProjectRow[];
-  shown: boolean;
-  settled: boolean;
+  index: IndexMotion;
 }) {
-  const { open, hover, leave, listRef } = useReelCycle(rows, {
-    shown,
-    settled,
-  });
+  const { open, enter, leave, listRef } = useReelCycle(rows, index);
 
-  /** Counts focus leaving the list, not moving between its rows, as leaving. */
+  /**
+   * Counts focus leaving the list, not moving between its rows, as leaving.
+   *
+   * @param event - The blur event from the list or one of its rows.
+   */
   const handleBlur = (event: FocusEvent<HTMLUListElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) leave();
+    if (!event.currentTarget.contains(event.relatedTarget)) leave("focus");
   };
 
   return (
@@ -75,7 +76,7 @@ export function ProjectList({
       ref={listRef}
       aria-label="Projects"
       className="flex flex-col"
-      onPointerLeave={leave}
+      onPointerLeave={() => leave("pointer")}
       onBlur={handleBlur}
     >
       {rows.map((row) => (
@@ -83,7 +84,7 @@ export function ProjectList({
           key={row.key}
           row={row}
           isOpen={row.key === open}
-          onHover={hover}
+          onEnter={enter}
         />
       ))}
     </ul>

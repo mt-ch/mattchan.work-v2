@@ -31,11 +31,19 @@ export type ProjectRow = {
   disciplineLabel: string;
   /** Year completed, or "Ongoing" when the Project has no completion date. */
   year: string;
-  /** The Reel shown while the row is open, in story order. */
+  /** The Reel shown while the row is open, in story order; empty when it can't open. */
   frames: ReelFrame[];
-  /** Whether the row can open; false when its Reel has no frames. */
-  canOpen: boolean;
 };
+
+/**
+ * Whether a Project list row can open: only rows whose Reel has frames do.
+ *
+ * @param row - The row.
+ * @returns True when the row has a Reel to show.
+ */
+export function canRowOpen(row: ProjectRow): boolean {
+  return row.frames.length > 0;
+}
 
 /** What the Index displays, derived from About and the Projects. */
 export type IndexView = {
@@ -90,16 +98,13 @@ function yearLabel(dateCompleted: string | null): string {
  * @returns The row.
  */
 function toRow(doc: ProjectDoc, slug: string): ProjectRow {
-  const frames = toReelFrames(doc.story);
-
   return {
     key: doc._id,
     title: doc.title ?? "",
     slug,
     disciplineLabel: (doc.discipline ?? []).join(", "),
     year: yearLabel(doc.dateCompleted),
-    frames,
-    canOpen: frames.length > 0,
+    frames: toReelFrames(doc.story),
   };
 }
 
@@ -143,11 +148,11 @@ function toNewPiece(
 export function toIndexView({
   about,
   projects,
-  pieces = [],
+  pieces,
 }: {
   about: AboutQueryResult;
   projects: ProjectsQueryResult;
-  pieces?: PlaygroundPiecesQueryResult;
+  pieces: PlaygroundPiecesQueryResult;
 }): IndexView {
   return {
     name: about?.name ?? "",
