@@ -53,7 +53,7 @@ export const playgroundPiece = defineType({
       name: "caption",
       title: "Caption",
       description:
-        'Optional. A short line on the Landing while this card is focused or hovered, e.g. "Booking flow, mobile". Without one, the Project\'s title and disciplines show.',
+        'Optional. A short line on the Landing while this card is focused or hovered, e.g. "Booking flow, mobile", and the label of the New piece in the expanded Identity card. Without one, the Project\'s title and disciplines show on the Landing.',
       type: "string",
       validation: (rule) =>
         rule

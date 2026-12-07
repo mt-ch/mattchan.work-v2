@@ -166,6 +166,7 @@ function QueueItem({
  * @param props.config - Queue config.
  * @param props.viewport - Viewport size in px.
  * @param props.controls - What input does to the Queue's motion.
+ * @param props.paused - When true no video plays.
  * @returns The 3D stage with its cards.
  */
 function QueueFan({
@@ -174,15 +175,19 @@ function QueueFan({
   config,
   viewport,
   controls,
+  paused,
 }: {
   cards: QueueCard[];
   pieces: Piece[];
   config: QueueConfig;
   viewport: Viewport;
   controls: QueueControls;
+  paused: boolean;
 }) {
   useQueueTargeting(controls, cards, viewport);
-  const playing = pickQueuePlaying(cards, (i) => Boolean(pieces[i].videoSrc));
+  const playing = paused
+    ? new Set<string>()
+    : pickQueuePlaying(cards, (i) => Boolean(pieces[i].videoSrc));
 
   return (
     <div
@@ -224,18 +229,21 @@ function useResolvedConfig() {
  *
  * @param props.pieces - Playground pieces, in Sanity order.
  * @param props.heading - Text of the visually hidden h1.
+ * @param props.paused - Stops all motion while true, as while the Index covers the Queue.
  * @returns The Queue.
  */
 export function Queue({
   pieces,
   heading,
+  paused = false,
 }: {
   pieces: Piece[];
   heading: string;
+  paused?: boolean;
 }) {
   const viewport = useViewport();
   const { config, reduced } = useResolvedConfig();
-  const { controls, ...reading } = useQueuePosition(config, reduced);
+  const { controls, ...reading } = useQueuePosition(config, reduced, paused);
   const root = useQueueRoot(controls, config, viewport.height);
   const cards = layoutPieces(pieces, config, reading, viewport, reduced);
 
@@ -251,6 +259,7 @@ export function Queue({
         config={config}
         viewport={viewport}
         controls={controls}
+        paused={paused}
       />
       <QueueCaptions pieces={pieces} reading={reading} />
     </div>

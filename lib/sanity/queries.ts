@@ -20,7 +20,27 @@ export const projectsQuery = defineQuery(`
     },
     "coverVideoUrl": coverVideo.asset->url,
     order,
-    seo { noIndex }
+    seo { noIndex },
+    story[] {
+      _key,
+      items[] {
+        _key,
+        _type,
+        _type == "imageCell" => {
+          image {
+            ...,
+            "metadata": asset->metadata { lqip, dimensions }
+          }
+        },
+        _type == "videoCell" => {
+          "videoUrl": video.asset->url,
+          poster {
+            ...,
+            "metadata": asset->metadata { lqip, dimensions }
+          }
+        }
+      }
+    }
   }
 `);
 
@@ -93,6 +113,7 @@ export const aboutQuery = defineQuery(`
     name,
     headline,
     bio,
+    "newPieceId": newPiece._ref,
     availability {
       status,
       isAvailable
@@ -132,6 +153,7 @@ export const playgroundPiecesQuery = defineQuery(`
     caption,
     "projectTitle": project->title,
     "projectSlug": project->slug.current,
+    "projectDateCompleted": project->dateCompleted,
     "projectDisciplines": project->discipline
   }
 `);

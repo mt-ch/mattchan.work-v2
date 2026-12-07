@@ -28,6 +28,7 @@ const doc = (
   caption: null,
   projectTitle: "Pertemps",
   projectSlug: "pertemps",
+  projectDateCompleted: null,
   projectDisciplines: null,
   ...over,
 });

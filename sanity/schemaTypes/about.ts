@@ -36,6 +36,14 @@ export const about = defineType({
       of: [{ type: "block" }],
     }),
     defineField({
+      name: "newPiece",
+      title: "New piece",
+      description:
+        "Optional. The Playground piece shown under New at the foot of the expanded Identity card. When empty, the first Playground piece in Studio order is shown.",
+      type: "reference",
+      to: [{ type: "playgroundPiece" }],
+    }),
+    defineField({
       name: "availability",
       title: "Availability",
       description: "Shown in the identity card, above the email.",

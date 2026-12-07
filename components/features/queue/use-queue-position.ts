@@ -15,9 +15,14 @@ import { createTick, type QueueReading } from "./queue-tick";
  *
  * @param config - Queue config; read fresh each frame, so panel edits apply live.
  * @param reduced - When true the drift is off.
+ * @param paused - When true the ticker stops, so nothing moves until it is false again.
  * @returns The scroll position as a fractional card index, its speed in cards per second, the track's bend, the hover effect's gap centre and amount, the hovered card's key, and the controls input drives it with.
  */
-export function useQueuePosition(config: QueueConfig, reduced: boolean) {
+export function useQueuePosition(
+  config: QueueConfig,
+  reduced: boolean,
+  paused: boolean,
+) {
   const [reading, setReading] = useState<QueueReading>({
     position: 0,
     speed: 0,
@@ -32,12 +37,14 @@ export function useQueuePosition(config: QueueConfig, reduced: boolean) {
   });
 
   useEffect(() => {
+    if (paused) return;
+
     const tick = createTick(core, setReading);
 
     gsap.ticker.add(tick);
 
     return () => gsap.ticker.remove(tick);
-  }, [core]);
+  }, [core, paused]);
 
   return { ...reading, controls };
 }
