@@ -1,10 +1,11 @@
 "use client";
 
 // React and Next.js
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Local modules
-import type { IndexView } from "./index-view";
+import { DisciplineFilter } from "./discipline-filter";
+import { filterRows, type IndexView } from "./index-view";
 import { ProjectPanel } from "./project-panel";
 
 /**
@@ -46,19 +47,22 @@ function useModalDialog(open: boolean, onClose: () => void) {
  * @param props.name - The owner's name.
  * @param props.headline - One or two lines describing what they do.
  * @param props.onMinimize - Closes the Index.
+ * @param props.children - Blocks below the header, such as the disciplines.
  * @returns The expanded card.
  */
 function ExpandedCard({
   name,
   headline,
   onMinimize,
+  children,
 }: {
   name: string;
   headline: string;
   onMinimize: () => void;
+  children?: ReactNode;
 }) {
   return (
-    <section className="flex flex-col self-start overflow-hidden rounded-sm bg-foreground lg:col-span-4">
+    <section className="flex shrink-0 flex-col overflow-hidden rounded-sm bg-foreground lg:col-span-4 lg:self-start">
       <div className="flex items-start justify-between gap-xs p-xs">
         <div className="flex flex-col">
           <h2 className="type-mono-caption text-surface">{name}</h2>
@@ -74,6 +78,7 @@ function ExpandedCard({
           Minimize
         </button>
       </div>
+      {children}
     </section>
   );
 }
@@ -81,7 +86,8 @@ function ExpandedCard({
 /**
  * The Index: an opaque overlay on the Landing holding the expanded Identity
  * card on the left and, on the right, the Preview beside the Project list,
- * which scrolls in its own column.
+ * which scrolls in its own column. Below lg it is one full-screen sheet that
+ * stacks the card above the Project list in a single scroll, with no Preview.
  *
  * @param props.open - Whether the Index is open.
  * @param props.onClose - Closes the Index (Minimize, Esc).
@@ -104,6 +110,7 @@ export function IndexDialog({
   view: IndexView;
 }) {
   const dialog = useModalDialog(open, onClose);
+  const [discipline, setDiscipline] = useState<string | null>(null);
 
   return (
     <dialog
@@ -111,9 +118,15 @@ export function IndexDialog({
       aria-label="Index"
       className="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none flex-col gap-sm overflow-y-auto bg-background p-sm open:flex lg:grid-cols-12 lg:overflow-hidden lg:p-xs lg:open:grid"
     >
-      <ExpandedCard name={name} headline={headline} onMinimize={onClose} />
+      <ExpandedCard name={name} headline={headline} onMinimize={onClose}>
+        <DisciplineFilter
+          disciplines={view.disciplines}
+          active={discipline}
+          onChange={setDiscipline}
+        />
+      </ExpandedCard>
 
-      <ProjectPanel view={view} />
+      <ProjectPanel view={view} rows={filterRows(view.rows, discipline)} />
     </dialog>
   );
 }

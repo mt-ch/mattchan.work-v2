@@ -13,9 +13,16 @@ import { ProjectList } from "./project-list";
  * (about 40%) either side of an inner divider. Below `lg` only the list shows.
  *
  * @param props.view - The Index's display data.
+ * @param props.rows - The Project list rows to show, after any filter.
  * @returns The panel.
  */
-export function ProjectPanel({ view }: { view: IndexView }) {
+export function ProjectPanel({
+  view,
+  rows,
+}: {
+  view: IndexView;
+  rows: ProjectRow[];
+}) {
   const [active, setActive] = useState<ProjectRow | null>(null);
 
   return (
@@ -28,7 +35,7 @@ export function ProjectPanel({ view }: { view: IndexView }) {
         aria-label="Project list"
         className="p-xs lg:col-span-2 lg:min-h-0 lg:overflow-y-auto"
       >
-        <ProjectList rows={view.rows} onPreview={setActive} />
+        <ProjectList rows={rows} onPreview={setActive} />
       </section>
     </div>
   );
