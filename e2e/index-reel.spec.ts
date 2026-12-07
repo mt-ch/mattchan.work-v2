@@ -1,6 +1,9 @@
 // Third-party libraries
 import { expect, test } from "@playwright/test";
 
+// Shared modules
+import { reelConfig } from "../components/features/index-overlay/config";
+
 // Local modules
 import {
   hoverAnotherOpenableRow,
@@ -58,4 +61,23 @@ test("reopening the Index starts from the first row again", async ({
   index = await openIndex(page);
 
   await expect(projectRows(index).open).toHaveText(first ?? "");
+});
+
+test.describe("under reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("no row opens on its own over more than one dwell", async ({ page }) => {
+    await page.goto("/");
+    const index = await openIndex(page);
+    const { open } = projectRows(index);
+    test.skip((await open.count()) === 0, "Needs a Project with story images");
+    const first = await open.textContent();
+
+    // Keep the pointer off the list so nothing pauses or opens a row
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(reelConfig.dwellMs * 1.5);
+
+    await expect(open).toHaveCount(1);
+    await expect(open).toHaveText(first ?? "");
+  });
 });

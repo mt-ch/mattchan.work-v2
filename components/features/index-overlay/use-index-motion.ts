@@ -148,8 +148,9 @@ function useNativeCloseFinishes(
  *
  * @param open - Whether the Index is requested open.
  * @returns Refs for the collapsed card's wrapper (`origin`; the card is its
- * first child and is grown from), the Index dialog and its expanded card, and
- * whether the Index should be shown, which stays true while closing.
+ * first child and is grown from), the Index dialog and its expanded card,
+ * whether the Index should be shown (still true while closing), and whether
+ * it has settled open with its open motion finished.
  */
 export function useIndexMotion(open: boolean) {
   const origin = useRef<HTMLDivElement>(null);
@@ -204,5 +205,6 @@ export function useIndexMotion(open: boolean) {
   // Stop any motion on unmount
   useEffect(() => () => void timeline.current?.kill(), []);
 
-  return { origin, dialog, card, shown: isIndexShown(phase) };
+  const shown = isIndexShown(phase);
+  return { origin, dialog, card, shown, settled: phase === "open" };
 }

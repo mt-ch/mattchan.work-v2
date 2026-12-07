@@ -130,6 +130,7 @@ function ExpandedCard({
 /** Props for {@link IndexDialog}. */
 type IndexDialogProps = {
   open: boolean;
+  settled: boolean;
   onClose: () => void;
   view: IndexView;
   dialogRef: RefObject<HTMLDialogElement | null>;
@@ -143,6 +144,7 @@ type IndexDialogProps = {
  * sheet that stacks the card above Work in a single scroll.
  *
  * @param props.open - Whether the Index is on screen, including while it animates closed.
+ * @param props.settled - Whether the open motion has settled with the Index open.
  * @param props.onClose - Closes the Index (Minimize, Esc).
  * @param props.view - The Index's display data.
  * @param props.dialogRef - Ref to the dialog, shared with the open motion.
@@ -151,6 +153,7 @@ type IndexDialogProps = {
  */
 export function IndexDialog({
   open,
+  settled,
   onClose,
   view,
   dialogRef,
@@ -173,7 +176,7 @@ export function IndexDialog({
         onMinimize={onClose}
       />
 
-      <ProjectPanel rows={view.rows} shown={open} />
+      <ProjectPanel rows={view.rows} shown={open} settled={settled} />
     </dialog>
   );
 }

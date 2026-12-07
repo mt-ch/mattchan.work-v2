@@ -65,7 +65,7 @@ export function IndexLanding({
   initialOpen,
 }: IndexLandingProps) {
   const { open, openIndex, closeIndex } = useIndexOpen(initialOpen);
-  const { origin, dialog, card, shown } = useIndexMotion(open);
+  const { origin, dialog, card, shown, settled } = useIndexMotion(open);
   const trigger = useFocusReturn(shown);
 
   return (
@@ -88,6 +88,7 @@ export function IndexLanding({
 
       <IndexDialog
         open={shown}
+        settled={settled}
         onClose={closeIndex}
         view={view}
         dialogRef={dialog}
