@@ -22,7 +22,95 @@ export const project = (over: Partial<ProjectDoc> = {}): ProjectDoc => ({
   coverVideoUrl: null,
   order: 0,
   seo: null,
+  story: null,
   ...over,
+});
+
+/** One story Row as the Projects query returns it. */
+type StoryRow = NonNullable<ProjectDoc["story"]>[number];
+
+/** One cell of a story Row as the Projects query returns it. */
+export type StoryCell = NonNullable<StoryRow["items"]>[number];
+
+/**
+ * Builds a Sanity image of the given size, as the Projects query returns it.
+ *
+ * @param width - The source image's width in px.
+ * @param height - The source image's height in px.
+ * @returns The image.
+ */
+const storyImage = (width: number, height: number) => ({
+  _type: "image" as const,
+  asset: { _type: "reference" as const, _ref: `image-${width}x${height}` },
+  metadata: {
+    lqip: null,
+    dimensions: {
+      _type: "sanity.imageDimensions" as const,
+      width,
+      height,
+      aspectRatio: width / height,
+    },
+  },
+});
+
+/**
+ * Builds an image cell whose image has the given size.
+ *
+ * @param key - The cell's key.
+ * @param width - The image's width in px.
+ * @param height - The image's height in px.
+ * @returns The cell.
+ */
+export const imageCell = (
+  key: string,
+  width = 1500,
+  height = 1000,
+): StoryCell => ({
+  _key: key,
+  _type: "imageCell",
+  image: { ...storyImage(width, height), alt: "Alt" },
+});
+
+/**
+ * Builds a video cell whose poster has the given size.
+ *
+ * @param key - The cell's key.
+ * @param width - The poster's width in px.
+ * @param height - The poster's height in px.
+ * @returns The cell.
+ */
+export const videoCell = (
+  key: string,
+  width = 1500,
+  height = 1000,
+): StoryCell => ({
+  _key: key,
+  _type: "videoCell",
+  videoUrl: `https://cdn.example/${key}.mp4`,
+  poster: storyImage(width, height),
+});
+
+/**
+ * Builds a text cell.
+ *
+ * @param key - The cell's key.
+ * @returns The cell.
+ */
+export const textCell = (key: string): StoryCell => ({
+  _key: key,
+  _type: "textCell",
+});
+
+/**
+ * Builds a story Row holding the given cells.
+ *
+ * @param key - The Row's key.
+ * @param items - The Row's cells.
+ * @returns The Row.
+ */
+export const storyRow = (key: string, ...items: StoryCell[]): StoryRow => ({
+  _key: key,
+  items,
 });
 
 /**

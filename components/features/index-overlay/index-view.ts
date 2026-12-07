@@ -1,12 +1,18 @@
 // Shared modules
 import type { AboutQueryResult, ProjectsQueryResult } from "@/sanity.types";
 
+// Local modules
+import { toReelFrames, type ReelFrame } from "./reel-frames";
+
 type ProjectDoc = ProjectsQueryResult[number];
 
 /** Year label for a Project still in progress. */
 const ONGOING = "Ongoing";
 
-/** One Project list row: a text link to the Project's Work page. */
+/**
+ * One Project list row: a link to the Project's Work page that can open to
+ * show its Reel.
+ */
 export type ProjectRow = {
   /** Stable React key, the Project's document ID. */
   key: string;
@@ -17,6 +23,10 @@ export type ProjectRow = {
   disciplineLabel: string;
   /** Year completed, or "Ongoing" when the Project has no completion date. */
   year: string;
+  /** The Reel shown while the row is open, in story order. */
+  frames: ReelFrame[];
+  /** Whether the row can open; false when its Reel has no frames. */
+  canOpen: boolean;
 };
 
 /** What the Index displays, derived from About and the Projects. */
@@ -37,6 +47,8 @@ export type IndexView = {
  * @returns The row.
  */
 function toRow(doc: ProjectDoc, slug: string): ProjectRow {
+  const frames = toReelFrames(doc.story);
+
   return {
     key: doc._id,
     title: doc.title ?? "",
@@ -44,6 +56,8 @@ function toRow(doc: ProjectDoc, slug: string): ProjectRow {
     disciplineLabel: (doc.discipline ?? []).join(", "),
     // ISO dates start with the year
     year: doc.dateCompleted ? doc.dateCompleted.slice(0, 4) : ONGOING,
+    frames,
+    canOpen: frames.length > 0,
   };
 }
 

@@ -1,14 +1,18 @@
 // React and Next.js
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 /**
  * A Project list row linking to a Project's Work page: the year and title on
- * the left, the disciplines on the right.
+ * the left, the disciplines on the right, and the Reel below while the row is
+ * open. The whole row, Reel included, is the one link.
  *
  * @param props.slug - Slug of the Project's Work page, at `/work/{slug}`.
  * @param props.title - The Project's title.
  * @param props.year - The year label.
  * @param props.disciplines - The discipline label; left out when empty.
+ * @param props.onHover - Called when the row is hovered or focused.
+ * @param props.children - The Reel, when the row is open.
  * @returns The link.
  */
 export function WorkLink({
@@ -16,20 +20,30 @@ export function WorkLink({
   title,
   year,
   disciplines,
+  onHover,
+  children,
 }: {
   slug: string;
   title: string;
   year: string;
   disciplines: string;
+  onHover: () => void;
+  children?: ReactNode;
 }) {
   return (
     <Link
       href={`/work/${slug}`}
-      className="type-mono-caption flex gap-xs py-xs text-foreground hover:text-muted focus-visible:text-muted"
+      onPointerEnter={onHover}
+      onFocus={onHover}
+      className="group flex flex-col gap-xs py-xs"
     >
-      <span className="text-muted">{year}</span>
-      <span className="flex-1">{title}</span>
-      {disciplines ? <span className="text-muted">{disciplines}</span> : null}
+      <span className="type-mono-caption flex gap-xs text-foreground group-hover:text-muted group-focus-visible:text-muted">
+        <span className="text-muted">{year}</span>
+        <span className="flex-1">{title}</span>
+        {disciplines ? <span className="text-muted">{disciplines}</span> : null}
+      </span>
+
+      {children}
     </Link>
   );
 }

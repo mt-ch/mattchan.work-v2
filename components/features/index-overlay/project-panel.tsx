@@ -10,9 +10,16 @@ import { ProjectList } from "./project-list";
  * the right column and scrolling on its own. Below `lg` it sits under the card.
  *
  * @param props.rows - The Project list rows, in order.
+ * @param props.shown - Whether the Index is on screen, including while it closes.
  * @returns The panel.
  */
-export function ProjectPanel({ rows }: { rows: ProjectRow[] }) {
+export function ProjectPanel({
+  rows,
+  shown,
+}: {
+  rows: ProjectRow[];
+  shown: boolean;
+}) {
   const headingId = useId();
 
   return (
@@ -24,7 +31,7 @@ export function ProjectPanel({ rows }: { rows: ProjectRow[] }) {
         Work
       </h2>
 
-      <ProjectList rows={rows} />
+      <ProjectList rows={rows} shown={shown} />
     </section>
   );
 }

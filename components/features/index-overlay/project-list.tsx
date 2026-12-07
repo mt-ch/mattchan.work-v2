@@ -1,25 +1,82 @@
+"use client";
+
+// React and Next.js
+import type { FocusEvent } from "react";
+
 // Local modules
 import type { ProjectRow } from "./index-view";
+import { Reel } from "./reel";
+import { useReelCycle } from "./use-reel-cycle";
 import { WorkLink } from "./work-link";
 
 /**
- * The Project list: every Project as a text row linking to its Work page.
+ * One Project list row, showing its Reel while open.
+ *
+ * @param props.row - The row.
+ * @param props.isOpen - Whether this is the open row.
+ * @param props.onHover - Called with the row's key when it is hovered or focused.
+ * @returns The list item.
+ */
+function ProjectListRow({
+  row,
+  isOpen,
+  onHover,
+}: {
+  row: ProjectRow;
+  isOpen: boolean;
+  onHover: (key: string) => void;
+}) {
+  return (
+    <li data-open={isOpen} className="border-b border-muted/30">
+      <WorkLink
+        slug={row.slug}
+        title={row.title}
+        year={row.year}
+        disciplines={row.disciplineLabel}
+        onHover={() => onHover(row.key)}
+      >
+        {isOpen ? <Reel frames={row.frames} /> : null}
+      </WorkLink>
+    </li>
+  );
+}
+
+/**
+ * The Project list: every Project as a row linking to its Work page. One row
+ * at a time is open, showing its Reel; hovering or focusing a row opens it.
  *
  * @param props.rows - The rows to show, in order.
+ * @param props.shown - Whether the Index is on screen, including while it closes.
  * @returns The list.
  */
-export function ProjectList({ rows }: { rows: ProjectRow[] }) {
+export function ProjectList({
+  rows,
+  shown,
+}: {
+  rows: ProjectRow[];
+  shown: boolean;
+}) {
+  const { open, hover, leave } = useReelCycle(rows, shown);
+
+  /** Counts focus leaving the list, not moving between its rows, as leaving. */
+  const handleBlur = (event: FocusEvent<HTMLUListElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) leave();
+  };
+
   return (
-    <ul aria-label="Projects" className="flex flex-col">
+    <ul
+      aria-label="Projects"
+      className="flex flex-col"
+      onPointerLeave={leave}
+      onBlur={handleBlur}
+    >
       {rows.map((row) => (
-        <li key={row.key} className="border-b border-muted/30">
-          <WorkLink
-            slug={row.slug}
-            title={row.title}
-            year={row.year}
-            disciplines={row.disciplineLabel}
-          />
-        </li>
+        <ProjectListRow
+          key={row.key}
+          row={row}
+          isOpen={row.key === open}
+          onHover={hover}
+        />
       ))}
     </ul>
   );

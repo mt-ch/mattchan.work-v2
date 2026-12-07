@@ -153,7 +153,7 @@ export function IndexDialog({
         onMinimize={onClose}
       />
 
-      <ProjectPanel rows={view.rows} />
+      <ProjectPanel rows={view.rows} shown={open} />
     </dialog>
   );
 }

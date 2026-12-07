@@ -20,7 +20,27 @@ export const projectsQuery = defineQuery(`
     },
     "coverVideoUrl": coverVideo.asset->url,
     order,
-    seo { noIndex }
+    seo { noIndex },
+    story[] {
+      _key,
+      items[] {
+        _key,
+        _type,
+        _type == "imageCell" => {
+          image {
+            ...,
+            "metadata": asset->metadata { lqip, dimensions }
+          }
+        },
+        _type == "videoCell" => {
+          "videoUrl": video.asset->url,
+          poster {
+            ...,
+            "metadata": asset->metadata { lqip, dimensions }
+          }
+        }
+      }
+    }
   }
 `);
 

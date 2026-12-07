@@ -28,6 +28,8 @@ describe("toIndexView", () => {
         slug: "pertemps",
         disciplineLabel: "Product design",
         year: "2024",
+        frames: [],
+        canOpen: false,
       },
       {
         key: "p2",
@@ -35,6 +37,8 @@ describe("toIndexView", () => {
         slug: "wayfinder",
         disciplineLabel: "Engineering",
         year: "2021",
+        frames: [],
+        canOpen: false,
       },
     ]);
   });
