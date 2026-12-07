@@ -1,7 +1,12 @@
 // Shared modules
-import type { AboutQueryResult, ProjectsQueryResult } from "@/sanity.types";
+import type {
+  AboutQueryResult,
+  PlaygroundPiecesQueryResult,
+  ProjectsQueryResult,
+} from "@/sanity.types";
 
 type ProjectDoc = ProjectsQueryResult[number];
+type PieceDoc = PlaygroundPiecesQueryResult[number];
 
 /** Year label for a Project still in progress. */
 const ONGOING = "Ongoing";
@@ -27,7 +32,40 @@ export type IndexView = {
   headline: string;
   /** Every Project with a slug, in Sanity order. */
   rows: ProjectRow[];
+  /** The New piece for the foot of the expanded card; null hides the section. */
+  newPiece: NewPiece | null;
 };
+
+/** The New piece: one Playground piece shown at the foot of the expanded card. */
+export type NewPiece = {
+  /** Stable React key, the Playground piece's document ID. */
+  key: string;
+  /** Slug of the piece's Project's Work page, at `/work/{slug}`. */
+  slug: string;
+  /** The piece's Project's title. */
+  title: string;
+  /** The Project's year completed, or "Ongoing". */
+  year: string;
+  /** The piece's caption; empty when unset. */
+  caption: string;
+  /** The piece's shape: portrait is 4:5, landscape is 3:2. */
+  orientation: "portrait" | "landscape";
+  /** The image, and the poster when there is a video. */
+  image: NonNullable<PieceDoc["image"]>;
+  /** Muted looping video over the image, if any. */
+  videoUrl: string | null;
+};
+
+/**
+ * Labels a Project's year from its completion date.
+ *
+ * @param dateCompleted - ISO completion date, if the Project is finished.
+ * @returns The year, or "Ongoing" when there is no date.
+ */
+function yearLabel(dateCompleted: string | null): string {
+  // ISO dates start with the year
+  return dateCompleted ? dateCompleted.slice(0, 4) : ONGOING;
+}
 
 /**
  * Turns one Project into a Project list row.
@@ -42,8 +80,36 @@ function toRow(doc: ProjectDoc, slug: string): ProjectRow {
     title: doc.title ?? "",
     slug,
     disciplineLabel: (doc.discipline ?? []).join(", "),
-    // ISO dates start with the year
-    year: doc.dateCompleted ? doc.dateCompleted.slice(0, 4) : ONGOING,
+    year: yearLabel(doc.dateCompleted),
+  };
+}
+
+/**
+ * Picks the New piece: the one About chooses, else the first Playground piece.
+ *
+ * @param chosenId - ID of the piece chosen in About, if any.
+ * @param pieces - Every Playground piece, in Studio order.
+ * @returns The New piece, or null when there are no Playground pieces.
+ */
+function toNewPiece(
+  chosenId: string | null | undefined,
+  pieces: PlaygroundPiecesQueryResult,
+): NewPiece | null {
+  // A chosen piece missing from the list (unpublished, say) falls back too
+  const doc: PieceDoc | undefined =
+    pieces.find((p) => p._id === chosenId) ?? pieces[0];
+  // The query only returns pieces with an image and a titled, slugged Project
+  if (!doc?.image) return null;
+
+  return {
+    key: doc._id,
+    slug: doc.projectSlug ?? "",
+    title: doc.projectTitle ?? "",
+    year: yearLabel(doc.projectDateCompleted),
+    caption: doc.caption ?? "",
+    orientation: doc.orientation ?? "portrait",
+    image: doc.image,
+    videoUrl: doc.videoUrl,
   };
 }
 
@@ -52,14 +118,17 @@ function toRow(doc: ProjectDoc, slug: string): ProjectRow {
  *
  * @param input.about - The About record, or null when none exists yet.
  * @param input.projects - Every Project, in Sanity order.
+ * @param input.pieces - Every Playground piece, in Studio order.
  * @returns The Index view.
  */
 export function toIndexView({
   about,
   projects,
+  pieces = [],
 }: {
   about: AboutQueryResult;
   projects: ProjectsQueryResult;
+  pieces?: PlaygroundPiecesQueryResult;
 }): IndexView {
   return {
     name: about?.name ?? "",
@@ -67,5 +136,6 @@ export function toIndexView({
     rows: projects.flatMap((doc) =>
       doc.slug?.current ? [toRow(doc, doc.slug.current)] : [],
     ),
+    newPiece: toNewPiece(about?.newPieceId, pieces),
   };
 }

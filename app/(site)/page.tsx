@@ -69,7 +69,7 @@ async function Landing({
   return (
     <IndexLanding
       about={about}
-      view={toIndexView({ about, projects })}
+      view={toIndexView({ about, projects, pieces: docs })}
       pieces={pieces}
       heading={name ? `${name}: selected work` : "Selected work"}
       initialOpen={params.index !== undefined}

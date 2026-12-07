@@ -7,7 +7,8 @@ import { useEffect, useLayoutEffect, type Ref, type RefObject } from "react";
 import { IdentityHeader } from "@/components/layout/identity-header";
 
 // Local modules
-import type { IndexView } from "./index-view";
+import type { IndexView, NewPiece as NewPieceView } from "./index-view";
+import { NewPiece } from "./new-piece";
 import { ProjectPanel } from "./project-panel";
 
 /**
@@ -72,11 +73,14 @@ function useModalDialog(
 }
 
 /**
- * The expanded Identity card, the Index's left panel: for now just its header.
+ * The expanded Identity card, the Index's left panel: its header, then the
+ * New piece. On desktop the card fills the column's height and the New piece
+ * sits at its foot.
  *
  * @param props.ref - Ref to the card, which the open motion grows.
  * @param props.name - The owner's name.
  * @param props.headline - What the owner does.
+ * @param props.newPiece - The New piece, or null to leave the section out.
  * @param props.onMinimize - Closes the Index.
  * @returns The expanded card.
  */
@@ -84,17 +88,19 @@ function ExpandedCard({
   ref,
   name,
   headline,
+  newPiece,
   onMinimize,
 }: {
   ref: Ref<HTMLElement>;
   name: string;
   headline: string;
+  newPiece: NewPieceView | null;
   onMinimize: () => void;
 }) {
   return (
     <section
       ref={ref}
-      className="flex shrink-0 flex-col overflow-hidden rounded-sm bg-foreground lg:col-span-4 lg:self-start"
+      className="flex shrink-0 flex-col overflow-hidden rounded-sm bg-foreground lg:col-span-4 lg:min-h-0 lg:overflow-y-auto"
     >
       <IdentityHeader name={name} headline={headline} as="h2">
         <button
@@ -105,6 +111,8 @@ function ExpandedCard({
           Minimize
         </button>
       </IdentityHeader>
+
+      {newPiece ? <NewPiece piece={newPiece} /> : null}
     </section>
   );
 }
@@ -150,6 +158,7 @@ export function IndexDialog({
         ref={cardRef}
         name={view.name}
         headline={view.headline}
+        newPiece={view.newPiece}
         onMinimize={onClose}
       />
 

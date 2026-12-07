@@ -112,6 +112,81 @@ export type Seo = {
   noIndex?: boolean;
 };
 
+export type PlaygroundPieceReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "playgroundPiece";
+};
+
+export type About = {
+  _id: string;
+  _type: "about";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  headline?: string;
+  bio?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  newPiece?: PlaygroundPieceReference;
+  availability?: {
+    status?: string;
+    isAvailable?: boolean;
+  };
+  resumeFile?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+  email?: string;
+  githubUrl?: string;
+  linkedinUrl?: string;
+  seo?: Seo;
+  siteName?: string;
+  titleTemplate?: string;
+  defaultMetaDescription?: string;
+  defaultOgImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
 export type ProjectReference = {
   _ref: string;
   _type: "reference";
@@ -141,22 +216,6 @@ export type PlaygroundPiece = {
   orientation?: "portrait" | "landscape";
   project?: ProjectReference;
   caption?: string;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
 };
 
 export type Project = {
@@ -201,57 +260,6 @@ export type Slug = {
   _type: "slug";
   current?: string;
   source?: string;
-};
-
-export type About = {
-  _id: string;
-  _type: "about";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  name?: string;
-  headline?: string;
-  bio?: Array<{
-    children?: Array<{
-      marks?: Array<string>;
-      text?: string;
-      _type: "span";
-      _key: string;
-    }>;
-    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
-    listItem?: "bullet" | "number";
-    markDefs?: Array<{
-      href?: string;
-      _type: "link";
-      _key: string;
-    }>;
-    level?: number;
-    _type: "block";
-    _key: string;
-  }>;
-  availability?: {
-    status?: string;
-    isAvailable?: boolean;
-  };
-  resumeFile?: {
-    asset?: SanityFileAssetReference;
-    media?: unknown;
-    _type: "file";
-  };
-  email?: string;
-  githubUrl?: string;
-  linkedinUrl?: string;
-  seo?: Seo;
-  siteName?: string;
-  titleTemplate?: string;
-  defaultMetaDescription?: string;
-  defaultOgImage?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
 };
 
 export type SanityImagePaletteSwatch = {
@@ -359,13 +367,14 @@ export type AllSanitySchemaTypes =
   | ImageCell
   | Row
   | Seo
-  | ProjectReference
-  | PlaygroundPiece
+  | PlaygroundPieceReference
+  | About
   | SanityImageCrop
   | SanityImageHotspot
+  | ProjectReference
+  | PlaygroundPiece
   | Project
   | Slug
-  | About
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -544,7 +553,7 @@ export type ProjectSlugsQueryResult = Array<string | null>;
 
 // Source: lib/sanity/queries.ts
 // Variable: aboutQuery
-// Query: *[_type == "about"][0] {    _id,    _updatedAt,    name,    headline,    bio,    availability {      status,      isAvailable    },    "resumeUrl": resumeFile.asset->url,    email,    githubUrl,    linkedinUrl,    seo {      metaTitle,      metaDescription,      ogImage,      ogImageAlt,      noIndex    },    siteName,    titleTemplate,    defaultMetaDescription,    defaultOgImage  }
+// Query: *[_type == "about"][0] {    _id,    _updatedAt,    name,    headline,    bio,    "newPieceId": newPiece._ref,    availability {      status,      isAvailable    },    "resumeUrl": resumeFile.asset->url,    email,    githubUrl,    linkedinUrl,    seo {      metaTitle,      metaDescription,      ogImage,      ogImageAlt,      noIndex    },    siteName,    titleTemplate,    defaultMetaDescription,    defaultOgImage  }
 export type AboutQueryResult = {
   _id: string;
   _updatedAt: string;
@@ -568,6 +577,7 @@ export type AboutQueryResult = {
     _type: "block";
     _key: string;
   }> | null;
+  newPieceId: string | null;
   availability: {
     status: string | null;
     isAvailable: boolean | null;
@@ -603,7 +613,7 @@ export type AboutQueryResult = {
 
 // Source: lib/sanity/queries.ts
 // Variable: playgroundPiecesQuery
-// Query: *[    _type == "playgroundPiece" &&    defined(image.asset) &&    defined(project->title) &&    defined(project->slug.current)  ] | order(orderRank asc, _createdAt asc) {    _id,    image {      ...,      "metadata": asset->metadata { lqip }    },    "videoUrl": video.asset->url,    orientation,    caption,    "projectTitle": project->title,    "projectSlug": project->slug.current  }
+// Query: *[    _type == "playgroundPiece" &&    defined(image.asset) &&    defined(project->title) &&    defined(project->slug.current)  ] | order(orderRank asc, _createdAt asc) {    _id,    image {      ...,      "metadata": asset->metadata { lqip }    },    "videoUrl": video.asset->url,    orientation,    caption,    "projectTitle": project->title,    "projectSlug": project->slug.current,    "projectDateCompleted": project->dateCompleted  }
 export type PlaygroundPiecesQueryResult = Array<{
   _id: string;
   image: {
@@ -621,6 +631,7 @@ export type PlaygroundPiecesQueryResult = Array<{
   caption: string | null;
   projectTitle: string | null;
   projectSlug: string | null;
+  projectDateCompleted: string | null;
 }>;
 
 // Query TypeMap
@@ -630,8 +641,8 @@ declare global {
     '\n  *[_type == "project" && _id != $currentId] | order(order asc) [0...2] {\n    _id,\n    title,\n    slug,\n    discipline,\n    coverImage {\n      ...,\n      "metadata": asset->metadata { lqip, dimensions }\n    },\n    order\n  }\n': OtherProjectsQueryResult;
     '\n  *[_type == "project" && slug.current == $slug][0] {\n    _id,\n    title,\n    slug,\n    summary,\n    discipline,\n    dateCompleted,\n    links,\n    order,\n    coverImage {\n      ...,\n      "metadata": asset->metadata { lqip, dimensions }\n    },\n    story[] {\n      _key,\n      columns,\n      items[] {\n        ...,\n        _type == "imageCell" => {\n          image {\n            ...,\n            "metadata": asset->metadata { lqip, dimensions }\n          }\n        },\n        _type == "videoCell" => {\n          "videoUrl": video.asset->url,\n          poster {\n            ...,\n            "metadata": asset->metadata { lqip, dimensions }\n          }\n        }\n      }\n    },\n    seo {\n      metaTitle,\n      metaDescription,\n      ogImage,\n      ogImageAlt,\n      noIndex\n    }\n  }\n': ProjectBySlugQueryResult;
     '\n  *[_type == "project" && defined(slug.current)].slug.current\n': ProjectSlugsQueryResult;
-    '\n  *[_type == "about"][0] {\n    _id,\n    _updatedAt,\n    name,\n    headline,\n    bio,\n    availability {\n      status,\n      isAvailable\n    },\n    "resumeUrl": resumeFile.asset->url,\n    email,\n    githubUrl,\n    linkedinUrl,\n    seo {\n      metaTitle,\n      metaDescription,\n      ogImage,\n      ogImageAlt,\n      noIndex\n    },\n    siteName,\n    titleTemplate,\n    defaultMetaDescription,\n    defaultOgImage\n  }\n': AboutQueryResult;
-    '\n  *[\n    _type == "playgroundPiece" &&\n    defined(image.asset) &&\n    defined(project->title) &&\n    defined(project->slug.current)\n  ] | order(orderRank asc, _createdAt asc) {\n    _id,\n    image {\n      ...,\n      "metadata": asset->metadata { lqip }\n    },\n    "videoUrl": video.asset->url,\n    orientation,\n    caption,\n    "projectTitle": project->title,\n    "projectSlug": project->slug.current\n  }\n': PlaygroundPiecesQueryResult;
+    '\n  *[_type == "about"][0] {\n    _id,\n    _updatedAt,\n    name,\n    headline,\n    bio,\n    "newPieceId": newPiece._ref,\n    availability {\n      status,\n      isAvailable\n    },\n    "resumeUrl": resumeFile.asset->url,\n    email,\n    githubUrl,\n    linkedinUrl,\n    seo {\n      metaTitle,\n      metaDescription,\n      ogImage,\n      ogImageAlt,\n      noIndex\n    },\n    siteName,\n    titleTemplate,\n    defaultMetaDescription,\n    defaultOgImage\n  }\n': AboutQueryResult;
+    '\n  *[\n    _type == "playgroundPiece" &&\n    defined(image.asset) &&\n    defined(project->title) &&\n    defined(project->slug.current)\n  ] | order(orderRank asc, _createdAt asc) {\n    _id,\n    image {\n      ...,\n      "metadata": asset->metadata { lqip }\n    },\n    "videoUrl": video.asset->url,\n    orientation,\n    caption,\n    "projectTitle": project->title,\n    "projectSlug": project->slug.current,\n    "projectDateCompleted": project->dateCompleted\n  }\n': PlaygroundPiecesQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

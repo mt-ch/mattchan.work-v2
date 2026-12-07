@@ -88,6 +88,42 @@ test("a Work row shows the year, then the title, then the disciplines", async ({
   await expect(rows.first()).toHaveAccessibleName(/^(\d{4}|Ongoing) \S/);
 });
 
+test("the New piece links to its Project's Work page", async ({ page }) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  await expect(index).toBeVisible();
+  const section = index.getByRole("region", { name: "New" });
+  test.skip((await section.count()) === 0, "Needs Playground pieces in Sanity");
+
+  const link = section.getByRole("link");
+  await expect(link).toHaveAccessibleName(/^(\d{4}|Ongoing) \S/);
+  await expect(link).toHaveAttribute("href", /^\/work\/[^/]+$/);
+
+  const href = await link.getAttribute("href");
+  await link.click();
+
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+});
+
+test("the New piece sits at the foot of the expanded card", async ({
+  page,
+}) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  await expect(index).toBeVisible();
+  const section = index.getByRole("region", { name: "New" });
+  test.skip((await section.count()) === 0, "Needs Playground pieces in Sanity");
+
+  const work = await index.getByRole("region", { name: "Work" }).boundingBox();
+  const newBox = await section.boundingBox();
+  if (!work || !newBox) throw new Error("New or Work not laid out");
+
+  // The card fills the column, so New ends where the Work panel does
+  expect(
+    Math.abs(newBox.y + newBox.height - (work.y + work.height)),
+  ).toBeLessThan(2);
+});
+
 test.describe("on a mobile viewport", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
