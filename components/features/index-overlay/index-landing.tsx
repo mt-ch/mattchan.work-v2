@@ -1,0 +1,90 @@
+"use client";
+
+// React and Next.js
+import { useEffect, useRef } from "react";
+
+// Shared modules
+import type { Piece } from "@/components/features/queue/queue-data";
+import { Queue } from "@/components/features/queue/queue";
+import { AboutIdentity } from "@/components/layout/about-identity";
+import { LandingOverlay } from "@/components/layout/landing-overlay";
+import type { AboutQueryResult } from "@/sanity.types";
+
+// Local modules
+import { IndexDialog } from "./index-dialog";
+import type { IndexView } from "./index-view";
+import { useIndexOpen } from "./use-index-open";
+
+/**
+ * Moves focus back to the Identity card's Expand button when the Index
+ * closes, so keyboard users keep their place.
+ *
+ * @param open - Whether the Index is open.
+ * @returns The ref to put on the Expand button.
+ */
+function useFocusReturn(open: boolean) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (wasOpen.current && !open) trigger.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
+  return trigger;
+}
+
+/**
+ * The Landing's contents: the Identity card, the overlay captions and the
+ * Queue, plus the Index the card expands into. While the Index is open the
+ * Queue is hidden and paused and the availability caption is hidden.
+ *
+ * @param props.about - The About record, or null when none exists yet.
+ * @param props.view - The Index's display data.
+ * @param props.pieces - Playground pieces for the Queue.
+ * @param props.heading - Text of the Queue's visually hidden h1.
+ * @returns The Landing contents.
+ */
+export function IndexLanding({
+  about,
+  view,
+  pieces,
+  heading,
+}: {
+  about: AboutQueryResult;
+  view: IndexView;
+  pieces: Piece[];
+  heading: string;
+}) {
+  const { open, openIndex, closeIndex } = useIndexOpen();
+  const trigger = useFocusReturn(open);
+
+  return (
+    <>
+      <div className="relative z-10 col-span-12 flex flex-col gap-4xl lg:top-0 lg:col-span-4 lg:shrink-0">
+        <AboutIdentity
+          about={about}
+          onExpand={openIndex}
+          expandRef={trigger}
+        />
+      </div>
+
+      <LandingOverlay
+        availability={about?.availability}
+        hideAvailability={open}
+      />
+      {/* contents keeps the fixed Queue out of the Landing's grid */}
+      <div className={open ? "invisible contents" : "contents"}>
+        <Queue pieces={pieces} heading={heading} paused={open} />
+      </div>
+
+      <IndexDialog
+        open={open}
+        onClose={closeIndex}
+        name={about?.name ?? ""}
+        headline={about?.headline ?? ""}
+        view={view}
+      />
+    </>
+  );
+}

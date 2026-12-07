@@ -5,13 +5,12 @@ import type { Metadata } from "next";
 import type { Image } from "sanity";
 
 // Shared modules
+import { IndexLanding } from "@/components/features/index-overlay/index-landing";
+import { toIndexView } from "@/components/features/index-overlay/index-view";
 import { toPlaygroundPieces } from "@/components/features/queue/queue-data";
-import { Queue } from "@/components/features/queue/queue";
-import { getAbout, getPlaygroundPieces } from "@/lib/sanity";
+import { getAbout, getPlaygroundPieces, getProjects } from "@/lib/sanity";
 import { buildMetadata } from "@/lib/seo/buildMetadata";
 import { resolveSeo, type SeoObject } from "@/lib/seo/resolveSeo";
-import { AboutIdentity } from "@/components/layout/about-identity";
-import { LandingOverlay } from "@/components/layout/landing-overlay";
 
 /** Height in px the card images are cropped to; next/image trims it per device. */
 const CARD_IMAGE_HEIGHT = 1200;
@@ -45,7 +44,11 @@ export async function generateMetadata(): Promise<Metadata> {
  * @returns The Landing page.
  */
 export default async function HomePage() {
-  const [about, docs] = await Promise.all([getAbout(), getPlaygroundPieces()]);
+  const [about, docs, projects] = await Promise.all([
+    getAbout(),
+    getPlaygroundPieces(),
+    getProjects(),
+  ]);
 
   // Each piece is cropped to its own orientation, which the Queue honours
   const pieces = toPlaygroundPieces(docs, CARD_IMAGE_HEIGHT);
@@ -53,12 +56,9 @@ export default async function HomePage() {
 
   return (
     <main className="flex min-h-screen grid-rows-2 flex-col justify-between p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:p-xs">
-      <div className="relative z-10 col-span-12 flex flex-col gap-4xl lg:top-0 lg:col-span-4 lg:shrink-0">
-        <AboutIdentity about={about} />
-      </div>
-
-      <LandingOverlay availability={about?.availability} />
-      <Queue
+      <IndexLanding
+        about={about}
+        view={toIndexView({ about, projects })}
         pieces={pieces}
         heading={name ? `${name}: selected work` : "Selected work"}
       />
