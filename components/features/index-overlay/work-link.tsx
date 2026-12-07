@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
  * @param props.year - The year label.
  * @param props.disciplines - The discipline label; left out when empty.
  * @param props.onHover - Called when the row is hovered or focused.
- * @param props.children - The Reel, when the row is open.
+ * @param props.children - The Reel, shown while the row is open.
  * @returns The link.
  */
 export function WorkLink({
@@ -35,7 +35,7 @@ export function WorkLink({
       href={`/work/${slug}`}
       onPointerEnter={onHover}
       onFocus={onHover}
-      className="group flex flex-col gap-xs py-xs"
+      className="group flex flex-col py-xs"
     >
       <span className="type-mono-caption flex gap-xs text-foreground group-hover:text-muted group-focus-visible:text-muted">
         <span className="text-muted">{year}</span>

@@ -5,7 +5,7 @@ import type { FocusEvent } from "react";
 
 // Local modules
 import type { ProjectRow } from "./index-view";
-import { Reel } from "./reel";
+import { RowReel } from "./row-reel";
 import { useReelCycle } from "./use-reel-cycle";
 import { WorkLink } from "./work-link";
 
@@ -35,7 +35,7 @@ function ProjectListRow({
         disciplines={row.disciplineLabel}
         onHover={() => onHover(row.key)}
       >
-        {isOpen ? <Reel frames={row.frames} /> : null}
+        <RowReel open={isOpen} frames={row.frames} />
       </WorkLink>
     </li>
   );

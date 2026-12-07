@@ -59,3 +59,32 @@ test("reopening the Index starts from the first row again", async ({
 
   await expect(projectRows(index).open).toHaveText(first ?? "");
 });
+
+test("the open Reel scrolls by itself", async ({ page }) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  const { open } = projectRows(index);
+  test.skip((await open.count()) === 0, "Needs a Project with story images");
+  const reel = open.locator("[data-reel]");
+
+  const start = await reel.evaluate((el) => el.scrollLeft);
+
+  await expect.poll(() => reel.evaluate((el) => el.scrollLeft)).not.toBe(start);
+});
+
+test.describe("under reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("the open Reel stays still", async ({ page }) => {
+    await page.goto("/?index");
+    const index = page.getByRole("dialog", { name: "Index" });
+    const { open } = projectRows(index);
+    test.skip((await open.count()) === 0, "Needs a Project with story images");
+    const reel = open.locator("[data-reel]");
+    await expect(reel).toBeVisible();
+
+    await page.waitForTimeout(500);
+
+    expect(await reel.evaluate((el) => el.scrollLeft)).toBe(0);
+  });
+});
