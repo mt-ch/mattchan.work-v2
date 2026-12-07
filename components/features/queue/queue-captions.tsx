@@ -1,5 +1,5 @@
 // Local modules
-import { captionFor, captionedPiece, formatCounter } from "./queue-caption";
+import { captionFor, captionedIndex, formatCounter } from "./queue-caption";
 import type { Piece } from "./queue-data";
 import type { QueueReading } from "./queue-tick";
 
@@ -24,7 +24,7 @@ export function QueueCaptions({
   pieces: Piece[];
   reading: Pick<QueueReading, "position" | "hovered">;
 }) {
-  const index = captionedPiece({ ...reading, count: pieces.length });
+  const index = captionedIndex({ ...reading, count: pieces.length });
   if (index === null) return null;
 
   return (

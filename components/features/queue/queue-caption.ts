@@ -11,7 +11,7 @@ import { wrapIndex } from "./queue-layout";
  * @param input.count - How many pieces the Queue has.
  * @returns The piece's index, or null when there are no pieces.
  */
-export function captionedPiece(input: {
+export function captionedIndex(input: {
   position: number;
   hovered: string | null;
   count: number;

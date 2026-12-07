@@ -1,11 +1,11 @@
 // Shared modules
+import { ScrollHint } from "@/components/features/queue/scroll-hint";
 import { Availability } from "@/components/ui/availability";
 import type { AboutQueryResult } from "@/sanity.types";
 
 // Local modules
 import { OWNER_LOCATION } from "./local-time-format";
 import { LocalTime } from "./local-time";
-import { ScrollHint } from "./scroll-hint";
 
 type About = NonNullable<AboutQueryResult>;
 

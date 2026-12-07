@@ -1,7 +1,7 @@
 "use client";
 
-// Shared modules
-import { useExplored } from "@/components/features/queue/queue-explored";
+// Local modules
+import { useExplored } from "./queue-explored";
 
 /**
  * Tells the visitor how to move the Queue, and fades out for good once they

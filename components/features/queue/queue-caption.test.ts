@@ -2,26 +2,26 @@
 import { describe, expect, it } from "vitest";
 
 // Local modules
-import { captionFor, captionedPiece, formatCounter } from "./queue-caption";
+import { captionFor, captionedIndex, formatCounter } from "./queue-caption";
 
-describe("captionedPiece", () => {
+describe("captionedIndex", () => {
   it("describes the focus card when nothing is hovered", () => {
-    expect(captionedPiece({ position: 2.4, hovered: null, count: 24 })).toBe(2);
+    expect(captionedIndex({ position: 2.4, hovered: null, count: 24 })).toBe(2);
   });
 
   it("wraps the focus card by the piece count, both ways", () => {
-    expect(captionedPiece({ position: 25.6, hovered: null, count: 24 })).toBe(
+    expect(captionedIndex({ position: 25.6, hovered: null, count: 24 })).toBe(
       2,
     );
-    expect(captionedPiece({ position: -1, hovered: null, count: 24 })).toBe(23);
+    expect(captionedIndex({ position: -1, hovered: null, count: 24 })).toBe(23);
   });
 
   it("describes the hovered card over the focus card", () => {
-    expect(captionedPiece({ position: 2, hovered: "29", count: 24 })).toBe(5);
+    expect(captionedIndex({ position: 2, hovered: "29", count: 24 })).toBe(5);
   });
 
   it("gives nothing when there are no pieces", () => {
-    expect(captionedPiece({ position: 0, hovered: null, count: 0 })).toBe(null);
+    expect(captionedIndex({ position: 0, hovered: null, count: 0 })).toBe(null);
   });
 });
 
