@@ -11,10 +11,10 @@ export function WorkAbout({ summary }: { summary: string }) {
   return (
     <section
       aria-label="About"
-      className="flex h-full flex-col gap-2xs border-t border-muted pt-sm lg:flex-1"
+      className="flex h-full flex-col gap-md border-b border-grey-light p-xs lg:flex-1"
     >
-      <p className="text-small text-muted">ABOUT</p>
-      <p className="text-small text-foreground">{summary}</p>
+      <p className="type-mono-caption text-muted">About</p>
+      <p className="type-mono-caption text-surface">{summary}</p>
     </section>
   );
 }

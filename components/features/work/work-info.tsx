@@ -10,9 +10,9 @@ import type { ReactNode } from "react";
  */
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-sm">
-      <span className="text-small text-muted">{label}</span>
-      <div className="text-right text-small text-foreground">{children}</div>
+    <div className="flex flex-col">
+      <span className="type-mono-caption text-muted">{label}</span>
+      <div className="type-mono-caption text-surface">{children}</div>
     </div>
   );
 }
@@ -41,18 +41,21 @@ export function WorkInfo({
   if (!year && !engagement && disciplines.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-2xs border-t border-muted pt-sm">
-      {year ? <InfoRow label="YEAR">{year}</InfoRow> : null}
-      {engagement ? <InfoRow label="TYPE">{engagement}</InfoRow> : null}
-      {disciplines.length > 0 ? (
-        <InfoRow label="DELIVERABLES">
-          <ul>
-            {disciplines.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </InfoRow>
-      ) : null}
+    <section className="flex justify-between gap-md border-b border-grey-light p-xs">
+      <div className="type-mono-caption text-muted">Info</div>
+      <div className="flex flex-col gap-md text-right">
+        {year ? <InfoRow label="YEAR">{year}</InfoRow> : null}
+        {engagement ? <InfoRow label="TYPE">{engagement}</InfoRow> : null}
+        {disciplines.length > 0 ? (
+          <InfoRow label="DELIVERABLES">
+            <ul>
+              {disciplines.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </InfoRow>
+        ) : null}
+      </div>
     </section>
   );
 }

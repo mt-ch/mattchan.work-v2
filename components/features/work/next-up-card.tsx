@@ -23,14 +23,16 @@ export function NextUpCard({ project }: { project: NextProject }) {
   return (
     <Link
       href={`/work/${slug}`}
-      className="group flex flex-row items-center justify-between gap-xs rounded-md bg-surface p-sm type-mono-small lg:rounded-none lg:bg-transparent lg:p-0"
+      className="group flex flex-row items-center justify-between gap-md bg-surface p-xs lg:bg-transparent"
     >
-      <div className="flex flex-col gap-2xs">
-        <span className="text-small text-muted">NEXT UP [SCROLL]</span>
-        <span className="text-small text-foreground group-hover:underline">
+      <div className="flex flex-col">
+        <span className="type-mono-caption mb-md text-muted">
+          NEXT UP [SCROLL]
+        </span>
+        <span className="type-mono-caption text-surface group-hover:underline">
           {project.title}
         </span>
-        <span className="text-small text-muted">
+        <span className="type-mono-caption text-muted">
           {(project.discipline ?? []).join(" + ")}
         </span>
       </div>

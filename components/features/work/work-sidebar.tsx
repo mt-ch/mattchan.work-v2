@@ -29,11 +29,13 @@ export function WorkSidebar({
   nextProject?: NextProject;
 }) {
   return (
-    <aside className="type-mono-small relative col-span-12 flex flex-col rounded-md bg-surface p-sm lg:sticky lg:top-0 lg:col-span-4 lg:h-dvh lg:shrink-0 lg:self-start">
+    <aside className="relative col-span-12 flex h-[calc(100dvh-var(--space-xs)*2)] flex-col rounded-md bg-foreground lg:sticky lg:top-xs lg:col-span-4 lg:shrink-0 lg:self-start">
       <WorkHeader
         title={project.title ?? ""}
         disciplines={project.discipline ?? []}
       />
+
+      <WorkAbout summary={project.summary ?? ""} />
 
       <WorkInfo
         dateCompleted={project.dateCompleted}
@@ -41,12 +43,9 @@ export function WorkSidebar({
         disciplines={project.discipline ?? []}
       />
 
-      <WorkAbout summary={project.summary ?? ""} />
-
       <div className="mt-auto flex flex-col gap-sm">
-        {/* <SectionNav sections={sections} /> */}
         {nextProject ? (
-          <div className="hidden border-t border-muted pt-sm lg:block">
+          <div className="hidden lg:block">
             <NextUpCard project={nextProject} />
           </div>
         ) : null}

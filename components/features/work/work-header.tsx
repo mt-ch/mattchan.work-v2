@@ -17,15 +17,17 @@ export function WorkHeader({
   disciplines: string[];
 }) {
   return (
-    <header className="flex flex-col gap-2xs">
-      <div className="flex items-start justify-between gap-sm">
-        <h1 className="text-small text-foreground">{title}</h1>
-        <Link href="/" className="text-small text-foreground">
+    <header className="flex flex-col border-b border-grey-light p-xs">
+      <div className="flex items-start justify-between gap-x-md">
+        <h1 className="type-mono-caption text-surface">{title}</h1>
+        <Link href="/" className="type-mono-caption text-surface underline">
           BACK
         </Link>
       </div>
       {disciplines.length > 0 ? (
-        <p className="text-small text-muted">{disciplines.join(" + ")}</p>
+        <p className="type-mono-caption text-muted">
+          {disciplines.join(" + ")}
+        </p>
       ) : null}
     </header>
   );
