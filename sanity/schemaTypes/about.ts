@@ -38,7 +38,7 @@ export const about = defineType({
     defineField({
       name: "availability",
       title: "Availability",
-      description: "Shown bottom-right on the Landing.",
+      description: "Shown in the identity card, above the email.",
       type: "object",
       fields: [
         defineField({

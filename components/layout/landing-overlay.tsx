@@ -1,6 +1,5 @@
 // Shared modules
 import { ScrollHint } from "@/components/features/queue/scroll-hint";
-import { Availability } from "@/components/ui/availability";
 import type { AboutQueryResult } from "@/sanity.types";
 
 // Local modules
@@ -53,49 +52,33 @@ function SocialLinks({
 
 /**
  * The Landing overlay's edge captions around the Queue (the identity card and
- * the middle row live elsewhere). On desktop they sit on the page's 12-column
- * grid: location and time along the top, socials, scroll hint and availability
- * along the bottom. On mobile location and time share a line under the
- * identity card, and the rest stacks at the bottom.
+ * the middle row live elsewhere). The Queue's diagonal runs from bottom-left
+ * to top-right, so those corners stay empty: location and time sit top-centre,
+ * the scroll hint bottom-centre and the socials bottom-right. On mobile
+ * location and time sit under the identity card, and the rest at the bottom.
  *
  * @param props.about - The About record, or null when none exists yet.
  * @returns The captions.
  */
 export function LandingOverlay({ about }: { about: AboutQueryResult }) {
-  const availability = about?.availability;
-
   return (
     <>
-      <div className="flex justify-between lg:contents">
-        <p
-          className={`${CAPTION} lg:col-span-4 lg:col-start-5 lg:row-start-1 lg:text-center`}
-        >
-          {OWNER_LOCATION}
-        </p>
-        <LocalTime
-          className={`${CAPTION} tabular-nums lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:text-right`}
-        />
-      </div>
+      <p
+        className={`${CAPTION} flex gap-xs lg:col-span-4 lg:col-start-5 lg:row-start-1 lg:justify-center`}
+      >
+        {OWNER_LOCATION}
+        <span aria-hidden>·</span>
+        <LocalTime className="tabular-nums" />
+      </p>
 
       <div className="mt-auto flex flex-col gap-xs lg:contents">
         <ScrollHint
           className={`${CAPTION} justify-center lg:col-span-4 lg:col-start-5 lg:row-start-2 lg:self-end`}
         />
-        <div className="flex items-end justify-between gap-sm lg:contents">
-          <SocialLinks
-            about={about ?? { linkedinUrl: null, githubUrl: null }}
-            className={`${CAPTION} lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:self-end`}
-          />
-          {availability?.status ? (
-            <div
-              className={`${CAPTION} ml-auto lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:self-end`}
-            >
-              <Availability isAvailable={availability.isAvailable ?? false}>
-                {availability.status}
-              </Availability>
-            </div>
-          ) : null}
-        </div>
+        <SocialLinks
+          about={about ?? { linkedinUrl: null, githubUrl: null }}
+          className={`${CAPTION} justify-end lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:self-end`}
+        />
       </div>
     </>
   );
