@@ -41,7 +41,7 @@ export function WorkInfo({
   if (!year && !engagement && disciplines.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-2xs">
+    <section className="flex flex-col gap-2xs border-t border-muted pt-sm">
       {year ? <InfoRow label="YEAR">{year}</InfoRow> : null}
       {engagement ? <InfoRow label="TYPE">{engagement}</InfoRow> : null}
       {disciplines.length > 0 ? (

@@ -70,14 +70,21 @@ test("work page shows the project title and a BACK link home", async ({
   const workLink = page.locator('a[href^="/work/"]').first();
   await workLink.click();
 
-  await expect(page.getByRole("heading").first()).toBeVisible();
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toBeVisible();
+  await expect(title).toHaveText(/\S/);
+
   await expect(page.getByRole("link", { name: "BACK" })).toHaveAttribute(
     "href",
     "/",
   );
   await expect(page.getByText("YEAR", { exact: true })).toBeVisible();
   await expect(page.getByText("DELIVERABLES", { exact: true })).toBeVisible();
-  await expect(page.getByText("ABOUT", { exact: true })).toBeVisible();
+
+  const about = page.getByRole("region", { name: "About" });
+  await expect(about).toBeVisible();
+  await expect(about).not.toHaveText(/^ABOUT\s*$/i);
+
   await expect(
     page.getByRole("link", { name: /NEXT UP \[SCROLL\]/ }),
   ).toHaveAttribute("href", /\/work\//);

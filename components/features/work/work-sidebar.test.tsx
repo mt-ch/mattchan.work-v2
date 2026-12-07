@@ -105,6 +105,25 @@ describe("WorkSidebar", () => {
     expect(screen.queryByText("TYPE")).not.toBeInTheDocument();
   });
 
+  it("hides ABOUT when there is no summary", () => {
+    render(<WorkSidebar project={project} />);
+
+    expect(screen.queryByText("ABOUT")).not.toBeInTheDocument();
+  });
+
+  it("shows ABOUT and the summary when the summary is set", () => {
+    render(
+      <WorkSidebar
+        project={{ ...project, summary: "A short description of the Project." }}
+      />,
+    );
+
+    expect(screen.getByText("ABOUT")).toBeInTheDocument();
+    expect(
+      screen.getByText("A short description of the Project."),
+    ).toBeInTheDocument();
+  });
+
   it("shows TYPE with the Engagement value", () => {
     render(<WorkSidebar project={{ ...project, engagement: "Client" }} />);
 

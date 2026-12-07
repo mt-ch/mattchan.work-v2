@@ -35,17 +35,13 @@ export function WorkSidebar({
         disciplines={project.discipline ?? []}
       />
 
-      <div className="border-t border-muted pt-sm">
-        <WorkInfo
-          dateCompleted={project.dateCompleted}
-          engagement={project.engagement}
-          disciplines={project.discipline ?? []}
-        />
-      </div>
+      <WorkInfo
+        dateCompleted={project.dateCompleted}
+        engagement={project.engagement}
+        disciplines={project.discipline ?? []}
+      />
 
-      <div className="border-t border-muted pt-sm lg:flex-1">
-        <WorkAbout summary={project.summary ?? ""} />
-      </div>
+      <WorkAbout summary={project.summary ?? ""} />
 
       <div className="mt-auto flex flex-col gap-sm">
         {/* <SectionNav sections={sections} /> */}

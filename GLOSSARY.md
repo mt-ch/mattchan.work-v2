@@ -9,14 +9,14 @@ A showcased body of work with its own detail page (the Work page), covering what
 _Avoid_: Case study, work sample
 
 **Engagement**:
-How a Project was taken on: Independent, Client, Agency or Personal.
+How a Project was taken on: Independent, Client, Agency or Personal. The Work page labels it "Type".
 
 **Featured Project**:
 A Project flagged to appear on the Landing page, as distinct from Projects that only appear in the full listing.
 _Avoid_: Highlighted project, pinned project
 
 **About**:
-The singleton record holding site-owner profile information, including `availability`. Exactly one instance ever exists.
+The singleton record holding site-owner profile information, including `availability`. Exactly one instance ever exists. The Work page's About section is the Project summary, not this record.
 _Avoid_: Bio, profile
 
 **Content Block**:
