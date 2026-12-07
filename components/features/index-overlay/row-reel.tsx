@@ -1,30 +1,29 @@
 "use client";
 
+// React and Next.js
+import type { Ref } from "react";
+
 // Local modules
 import { Reel } from "./reel";
 import type { ReelFrame } from "./reel-frames";
-import { useRowReveal } from "./use-row-reveal";
 
 /**
- * The Reel under a Project list row, growing in as the row opens and
- * shrinking away as it closes; instant under reduced motion.
+ * The Reel under a Project list row, in the wrapper whose height the Project
+ * list moves as the row opens and closes.
  *
- * @param props.open - Whether the row is open.
+ * @param props.wrapperRef - Ref for the wrapper whose height moves.
  * @param props.frames - The Reel's frames, in story order.
- * @returns The Reel's wrapper, or nothing while the row is closed.
+ * @returns The Reel's wrapper.
  */
 export function RowReel({
-  open,
+  wrapperRef,
   frames,
 }: {
-  open: boolean;
+  wrapperRef: Ref<HTMLDivElement>;
   frames: ReelFrame[];
 }) {
-  const { wrapper, rendered } = useRowReveal(open);
-  if (!rendered) return null;
-
   return (
-    <div ref={wrapper} className="overflow-hidden pb-sm">
+    <div ref={wrapperRef} className="overflow-hidden pb-sm">
       {/* Padding, not the link's gap, so the space closes with the row */}
       <Reel frames={frames} />
     </div>
