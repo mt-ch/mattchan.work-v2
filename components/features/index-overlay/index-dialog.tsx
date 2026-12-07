@@ -1,7 +1,7 @@
 "use client";
 
 // React and Next.js
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 // Local modules
 import type { IndexView } from "./index-view";
@@ -11,14 +11,15 @@ import { ProjectList } from "./project-list";
  * Shows the dialog as modal while open, which traps focus and makes the page
  * behind it inert, and closes it when not.
  *
- * @param open - Whether the Index is open.
- * @param onClose - Called when the dialog closes itself, as on Esc.
+ * @param open - Whether the Index is on screen.
+ * @param onClose - Called when the visitor dismisses the dialog, as on Esc.
  * @returns The ref to put on the dialog element.
  */
 function useModalDialog(open: boolean, onClose: () => void) {
   const dialog = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  // Layout effect so the dialog is shown before its open motion measures it
+  useLayoutEffect(() => {
     const el = dialog.current;
     if (!el) return;
 
@@ -26,15 +27,24 @@ function useModalDialog(open: boolean, onClose: () => void) {
     if (!open && el.open) el.close();
   }, [open]);
 
-  // Esc closes the dialog natively; report it so the URL follows
+  // Esc would close the dialog at once; hold it open so the close motion plays.
+  // If the browser closes it anyway, report that so the URL still follows.
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
 
+    const handleCancel = (event: Event) => {
+      event.preventDefault();
+      onClose();
+    };
     const handleClose = () => onClose();
+    el.addEventListener("cancel", handleCancel);
     el.addEventListener("close", handleClose);
 
-    return () => el.removeEventListener("close", handleClose);
+    return () => {
+      el.removeEventListener("cancel", handleCancel);
+      el.removeEventListener("close", handleClose);
+    };
   }, [onClose]);
 
   return dialog;
@@ -58,7 +68,10 @@ function ExpandedCard({
   onMinimize: () => void;
 }) {
   return (
-    <section className="flex flex-col self-start overflow-hidden rounded-sm bg-foreground lg:col-span-4">
+    <section
+      data-index-card
+      className="flex flex-col self-start overflow-hidden rounded-sm bg-foreground lg:col-span-4"
+    >
       <div className="flex items-start justify-between gap-xs p-xs">
         <div className="flex flex-col">
           <h2 className="type-mono-caption text-surface">{name}</h2>
@@ -83,7 +96,7 @@ function ExpandedCard({
  * card on the left and the Project list on the right, which scrolls in its
  * own column.
  *
- * @param props.open - Whether the Index is open.
+ * @param props.open - Whether the Index is on screen, including while it animates closed.
  * @param props.onClose - Closes the Index (Minimize, Esc).
  * @param props.name - The owner's name.
  * @param props.headline - The owner's headline.

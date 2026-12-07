@@ -13,23 +13,24 @@ import type { AboutQueryResult } from "@/sanity.types";
 // Local modules
 import { IndexDialog } from "./index-dialog";
 import type { IndexView } from "./index-view";
+import { useIndexMotion } from "./use-index-motion";
 import { useIndexOpen } from "./use-index-open";
 
 /**
  * Moves focus back to the Identity card's Expand button when the Index
  * closes, so keyboard users keep their place.
  *
- * @param open - Whether the Index is open.
+ * @param shown - Whether the Index is on screen.
  * @returns The ref to put on the Expand button.
  */
-function useFocusReturn(open: boolean) {
+function useFocusReturn(shown: boolean) {
   const trigger = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
 
   useEffect(() => {
-    if (wasOpen.current && !open) trigger.current?.focus();
-    wasOpen.current = open;
-  }, [open]);
+    if (wasOpen.current && !shown) trigger.current?.focus();
+    wasOpen.current = shown;
+  }, [shown]);
 
   return trigger;
 }
@@ -57,16 +58,16 @@ export function IndexLanding({
   heading: string;
 }) {
   const { open, openIndex, closeIndex } = useIndexOpen();
-  const trigger = useFocusReturn(open);
+  const { origin, shown } = useIndexMotion(open);
+  const trigger = useFocusReturn(shown);
 
   return (
     <>
-      <div className="relative z-10 col-span-12 flex flex-col gap-4xl lg:top-0 lg:col-span-4 lg:shrink-0">
-        <AboutIdentity
-          about={about}
-          onExpand={openIndex}
-          expandRef={trigger}
-        />
+      <div
+        ref={origin}
+        className="relative z-10 col-span-12 flex flex-col gap-4xl lg:top-0 lg:col-span-4 lg:shrink-0"
+      >
+        <AboutIdentity about={about} onExpand={openIndex} expandRef={trigger} />
       </div>
 
       <LandingOverlay
@@ -79,7 +80,7 @@ export function IndexLanding({
       </div>
 
       <IndexDialog
-        open={open}
+        open={shown}
         onClose={closeIndex}
         name={about?.name ?? ""}
         headline={about?.headline ?? ""}
