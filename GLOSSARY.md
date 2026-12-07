@@ -51,5 +51,21 @@ _Avoid_: Wave, curve
 A single image or video shown in the Queue, with its orientation (portrait 4:5 or landscape 3:2) and the Project it belongs to. Its own document in Sanity, and the only source of Queue content. The Playground canvas it was first made for has been removed (see ADR 0011), but the document type keeps its name.
 _Avoid_: Tile, Card (a card is how a piece appears in the Queue)
 
+**Identity card**:
+The collapsed card at the top-left of the Landing holding the site owner's name, headline and email. Clicking it opens the Index.
+_Avoid_: Profile card, header, about card
+
+**Index**:
+The overlay on the Landing that the Identity card expands into, holding the expanded card, the Preview and the Project list (see ADR 0014). An overlay, not a page.
+_Avoid_: Drawer, modal, menu, about page
+
+**Project list**:
+The text list of every Project inside the Index, one row per Project linking to its Work page, narrowable by discipline.
+_Avoid_: Feed, archive, project index
+
+**Preview**:
+The area beside the Project list in the Index that shows the About bio at rest and the hovered or focused Project otherwise.
+_Avoid_: Hover card, detail panel, spotlight
+
 **Work page**:
 A Project's detail page. Pertemps is the template.
