@@ -99,6 +99,31 @@ describe("toIndexView", () => {
 
     expect(rows.map((row) => row.key)).toEqual(["p2"]);
   });
+
+  it("counts the Projects listed in the Index", () => {
+    const view = toIndexView({
+      about: null,
+      projects: [
+        project(),
+        project({ _id: "p2" }),
+        project({ _id: "p3", slug: null }),
+      ],
+    });
+
+    expect(view.projectCount).toBe(2);
+  });
+
+  it("counts zero Projects when there are none", () => {
+    expect(toIndexView({ about: null, projects: [] }).projectCount).toBe(0);
+  });
+
+  it("has no owner details when there is no About", () => {
+    expect(toIndexView({ about: null, projects: [] }).owner).toEqual({
+      availability: null,
+      links: [],
+      email: null,
+    });
+  });
 });
 
 describe("toIndexView disciplines", () => {

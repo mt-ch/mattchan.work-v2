@@ -62,11 +62,7 @@ export function IndexLanding({
   return (
     <>
       <div className="relative z-10 col-span-12 flex flex-col gap-4xl lg:top-0 lg:col-span-4 lg:shrink-0">
-        <AboutIdentity
-          about={about}
-          onExpand={openIndex}
-          expandRef={trigger}
-        />
+        <AboutIdentity about={about} onExpand={openIndex} expandRef={trigger} />
       </div>
 
       <LandingOverlay
