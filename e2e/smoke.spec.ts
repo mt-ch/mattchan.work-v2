@@ -78,4 +78,7 @@ test("work page shows the project title and a BACK link home", async ({
   await expect(page.getByText("YEAR", { exact: true })).toBeVisible();
   await expect(page.getByText("DELIVERABLES", { exact: true })).toBeVisible();
   await expect(page.getByText("ABOUT", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /NEXT UP \[SCROLL\]/ }),
+  ).toHaveAttribute("href", /\/work\//);
 });

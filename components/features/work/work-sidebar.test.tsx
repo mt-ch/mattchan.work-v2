@@ -18,12 +18,16 @@ vi.mock("next/link", () => ({
 }));
 
 // Shared modules
-import type { ProjectBySlugQueryResult } from "@/sanity.types";
+import type {
+  ProjectBySlugQueryResult,
+  ProjectsQueryResult,
+} from "@/sanity.types";
 
 // Local modules
 import { WorkSidebar } from "./work-sidebar";
 
 type Project = NonNullable<ProjectBySlugQueryResult>;
+type NextProject = ProjectsQueryResult[number];
 
 const project: Project = {
   _id: "p1",
@@ -36,6 +40,20 @@ const project: Project = {
   order: null,
   coverImage: null,
   story: null,
+  seo: null,
+};
+
+const nextProject: NextProject = {
+  _id: "p2",
+  _updatedAt: "2024-01-01T00:00:00Z",
+  title: "Acme",
+  slug: { _type: "slug", current: "acme" },
+  summary: null,
+  discipline: ["Branding", "Design"],
+  dateCompleted: null,
+  coverImage: null,
+  coverVideoUrl: null,
+  order: null,
   seo: null,
 };
 
@@ -91,5 +109,21 @@ describe("WorkSidebar", () => {
     expect(screen.getByText("Design")).toBeInTheDocument();
     expect(screen.getByText("Development")).toBeInTheDocument();
     expect(screen.getAllByText("Design + Development")).toHaveLength(1);
+  });
+
+  it("does not show Next Up when there is no next Project", () => {
+    render(<WorkSidebar project={project} />);
+
+    expect(
+      screen.queryByRole("link", { name: /NEXT UP \[SCROLL\]/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("links Next Up to the next Project's Work page", () => {
+    render(<WorkSidebar project={project} nextProject={nextProject} />);
+
+    expect(
+      screen.getByRole("link", { name: /NEXT UP \[SCROLL\]/ }),
+    ).toHaveAttribute("href", "/work/acme");
   });
 });
