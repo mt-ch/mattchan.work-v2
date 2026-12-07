@@ -102,10 +102,12 @@ export default async function WorkPage({
   const nextProject = pickNextProject(projects, project);
 
   return (
-    <div className="flex min-h-screen flex-col justify-between p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:py-0">
+    <div className="flex min-h-screen flex-col gap-sm p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:py-0">
       <WorkSidebar project={project} nextProject={nextProject} />
-      <main className="flex h-full flex-col gap-sm lg:order-1 lg:col-span-8 lg:flex-1 lg:py-sm">
-        <StoryRows story={project.story} />
+      <main className="flex h-full flex-col gap-sm lg:col-span-8 lg:flex-1">
+        <div className="flex flex-col gap-sm rounded-md bg-surface p-sm lg:min-h-dvh">
+          <StoryRows story={project.story} />
+        </div>
         {nextProject ? (
           <div className="block lg:hidden">
             <NextUpCard project={nextProject} />

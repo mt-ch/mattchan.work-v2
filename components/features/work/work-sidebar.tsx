@@ -7,6 +7,7 @@ import type {
 // Local modules
 import { NextUpCard } from "./next-up-card";
 import { ProjectMeta } from "./project-meta";
+import { WorkHeader } from "./work-header";
 
 type Project = NonNullable<ProjectBySlugQueryResult>;
 type NextProject = ProjectsQueryResult[number];
@@ -27,22 +28,27 @@ export function WorkSidebar({
   nextProject?: NextProject;
 }) {
   return (
-    <aside className="relative col-span-12 flex flex-col gap-4xl lg:sticky lg:top-0 lg:order-2 lg:col-span-4 lg:h-dvh lg:shrink-0 lg:justify-between lg:self-start lg:py-sm">
-      <ProjectMeta
+    <aside className="relative col-span-12 flex flex-col rounded-md bg-surface p-sm type-mono-small lg:sticky lg:top-0 lg:col-span-4 lg:h-dvh lg:shrink-0 lg:self-start">
+      <WorkHeader
         title={project.title ?? ""}
-        year={
-          project.dateCompleted
-            ? new Date(project.dateCompleted).getUTCFullYear()
-            : undefined
-        }
-        discipline={project.discipline ?? []}
-        summary={project.summary ?? ""}
+        disciplines={project.discipline ?? []}
       />
 
-      <div className="flex flex-col gap-sm">
+      <div className="border-t border-muted pt-sm">
+        <ProjectMeta
+          year={
+            project.dateCompleted
+              ? new Date(project.dateCompleted).getUTCFullYear()
+              : undefined
+          }
+          summary={project.summary ?? ""}
+        />
+      </div>
+
+      <div className="mt-auto flex flex-col gap-sm">
         {/* <SectionNav sections={sections} /> */}
         {nextProject ? (
-          <div className="hidden lg:block">
+          <div className="hidden border-t border-muted pt-sm lg:block">
             <NextUpCard project={nextProject} />
           </div>
         ) : null}

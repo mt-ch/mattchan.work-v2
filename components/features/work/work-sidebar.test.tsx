@@ -45,4 +45,23 @@ describe("WorkSidebar", () => {
 
     expect(screen.getByText("Pertemps")).toBeInTheDocument();
   });
+
+  it("links BACK to the Landing", () => {
+    render(<WorkSidebar project={project} />);
+
+    expect(screen.getByRole("link", { name: "BACK" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+  });
+
+  it("joins disciplines with a plus", () => {
+    render(
+      <WorkSidebar
+        project={{ ...project, discipline: ["Design", "Development"] }}
+      />,
+    );
+
+    expect(screen.getByText("Design + Development")).toBeInTheDocument();
+  });
 });
