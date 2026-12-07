@@ -131,6 +131,7 @@ export const playgroundPiecesQuery = defineQuery(`
     orientation,
     caption,
     "projectTitle": project->title,
-    "projectSlug": project->slug.current
+    "projectSlug": project->slug.current,
+    "projectDisciplines": project->discipline
   }
 `);

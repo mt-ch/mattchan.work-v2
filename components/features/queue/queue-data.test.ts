@@ -28,6 +28,7 @@ const doc = (
   caption: null,
   projectTitle: "Pertemps",
   projectSlug: "pertemps",
+  projectDisciplines: null,
   ...over,
 });
 
@@ -96,5 +97,13 @@ describe("toPlaygroundPieces", () => {
   it("carries the caption through", () => {
     const [piece] = toPlaygroundPieces([doc({ caption: "A caption" })], size);
     expect(piece.caption).toBe("A caption");
+  });
+
+  it("carries the Project's disciplines through", () => {
+    const [piece] = toPlaygroundPieces(
+      [doc({ projectDisciplines: ["Design", "AI"] })],
+      size,
+    );
+    expect(piece.disciplines).toEqual(["Design", "AI"]);
   });
 });

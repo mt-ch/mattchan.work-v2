@@ -11,6 +11,7 @@ import { useDesktop } from "@/lib/motion/use-desktop";
 import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 
 // Local modules
+import { QueueCaptions } from "./queue-captions";
 import type { Piece } from "./queue-data";
 import type { QueueConfig } from "./config";
 import type { QueueControls } from "./queue-core";
@@ -241,7 +242,7 @@ export function Queue({
   return (
     <div
       ref={root}
-      className="fixed inset-0 touch-none overflow-clip select-none z-0"
+      className="fixed inset-0 z-0 touch-none overflow-clip select-none"
     >
       <h1 className="sr-only">{heading}</h1>
       <QueueFan
@@ -251,6 +252,7 @@ export function Queue({
         viewport={viewport}
         controls={controls}
       />
+      <QueueCaptions pieces={pieces} reading={reading} />
     </div>
   );
 }

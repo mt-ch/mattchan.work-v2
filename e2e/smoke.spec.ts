@@ -56,3 +56,12 @@ test("?debug opens the tuning panel", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Copy config")).toHaveCount(0);
 });
+
+test("landing overlay shows location, time and the scroll hint", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByText("London, UK")).toBeVisible();
+  await expect(page.locator("time")).toHaveText(/^\d{2}:\d{2}:\d{2} \S+$/);
+  await expect(page.getByText("Scroll or drag to explore")).toBeVisible();
+});
