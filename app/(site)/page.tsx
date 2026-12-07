@@ -90,7 +90,7 @@ export default function HomePage({
   searchParams: LandingSearchParams;
 }) {
   return (
-    <main className="flex min-h-screen grid-rows-2 flex-col justify-between p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:p-xs">
+    <main className="flex min-h-screen grid-rows-2 flex-col gap-xs p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:p-xs">
       {/* Reading the URL makes the contents dynamic; the shell stays static */}
       <Suspense>
         <Landing searchParams={searchParams} />

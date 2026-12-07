@@ -105,6 +105,8 @@ export type QueueReading = {
   bend: number;
   /** The hover effect's gap centre and amount. */
   hover: HoverState;
+  /** Key of the card with keyboard focus, else the one the pointer targets; null when neither. */
+  hovered: string | null;
 };
 
 /**
@@ -147,6 +149,8 @@ export function createTick(
       speed: core.speed,
       bend: core.bend.value,
       hover: core.hoverState,
+      // Keyboard focus takes priority over the pointer, as in the hover effect
+      hovered: core.focused ?? core.targeted,
     });
   };
 }

@@ -105,7 +105,7 @@ export const queueConfig: QueueConfig = {
   depthCurve: "linear",
   scaleFalloff: 0.015,
   minScale: 0.6,
-  fadeFalloff: 0.01,
+  fadeFalloff: 0,
   rotateFalloff: 0,
   direction: 1,
   honourOrientation: true,

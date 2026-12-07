@@ -53,9 +53,12 @@ export const playgroundPiece = defineType({
       name: "caption",
       title: "Caption",
       description:
-        "Optional. Labels the piece when it is the New piece in the expanded Identity card. Not shown in the Queue.",
-      type: "text",
-      rows: 3,
+        'Optional. A short line on the Landing while this card is focused or hovered, e.g. "Booking flow, mobile", and the label of the New piece in the expanded Identity card. Without one, the Project\'s title and disciplines show on the Landing.',
+      type: "string",
+      validation: (rule) =>
+        rule
+          .max(40)
+          .warning("Keep it under 40 characters so it fits on one line."),
     }),
   ],
   preview: {

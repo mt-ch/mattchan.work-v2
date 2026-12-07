@@ -24,11 +24,18 @@ export function AboutIdentity({
   onExpand?: () => void;
   expandRef?: Ref<HTMLButtonElement>;
 }) {
+  const status = about?.availability?.status;
+
   return (
     <IdentityCard
       name={about?.name ?? ""}
       headline={about?.headline ?? ""}
       email={about?.email ?? ""}
+      availability={
+        status
+          ? { status, isAvailable: about?.availability?.isAvailable ?? false }
+          : null
+      }
       onExpand={onExpand}
       expandRef={expandRef}
     />

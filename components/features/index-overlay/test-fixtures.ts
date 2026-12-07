@@ -168,5 +168,6 @@ export const piece = (over: Partial<PieceDoc> = {}): PieceDoc => ({
   projectTitle: "Pertemps",
   projectSlug: "pertemps",
   projectDateCompleted: "2024-05-01",
+  projectDisciplines: ["Development"],
   ...over,
 });

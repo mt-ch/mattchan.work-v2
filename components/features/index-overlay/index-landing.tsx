@@ -45,7 +45,7 @@ type IndexLandingProps = {
 };
 
 /**
- * The Landing's contents: the Identity card, the overlay captions and the
+ * The Landing's contents: the Identity card, the Landing overlay and the
  * Queue, plus the Index the card expands into. The Landing stays visible
  * behind the Index; while the Index is on screen, through its close motion,
  * the Queue's motion and videos are paused.
@@ -73,12 +73,12 @@ export function IndexLanding({
     <>
       <div
         ref={origin}
-        className="relative z-10 col-span-12 flex flex-col gap-4xl lg:top-0 lg:col-span-4 lg:shrink-0"
+        className="relative z-10 col-span-12 flex flex-col gap-4xl lg:col-span-4 lg:row-start-1 lg:shrink-0"
       >
         <AboutIdentity about={about} onExpand={openIndex} expandRef={trigger} />
       </div>
 
-      <LandingOverlay availability={about?.availability} />
+      <LandingOverlay about={about} />
       <Queue pieces={pieces} heading={heading} paused={shown} />
 
       <IndexDialog

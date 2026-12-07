@@ -153,6 +153,7 @@ export const playgroundPiecesQuery = defineQuery(`
     caption,
     "projectTitle": project->title,
     "projectSlug": project->slug.current,
-    "projectDateCompleted": project->dateCompleted
+    "projectDateCompleted": project->dateCompleted,
+    "projectDisciplines": project->discipline
   }
 `);

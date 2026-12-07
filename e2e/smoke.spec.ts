@@ -56,3 +56,8 @@ test("?debug opens the tuning panel", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("Copy config")).toHaveCount(0);
 });
+
+test("landing overlay shows the piece counter", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/^\d{2,} \/ \d{2,} \[SCROLL\]$/)).toBeVisible();
+});
