@@ -77,3 +77,29 @@ test("a Project list row goes to its Work page", async ({ page }) => {
 
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
+
+test("a discipline filters the Project list and clicking it again clears it", async ({
+  page,
+}) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  const filters = index
+    .getByRole("list", { name: "Disciplines" })
+    .getByRole("button");
+  const rows = index.getByRole("list", { name: "Projects" }).getByRole("link");
+  await expect(index).toBeVisible();
+  test.skip((await filters.count()) === 0, "Needs Projects in Sanity");
+
+  const total = await rows.count();
+  const discipline = filters.first();
+  const name = (await discipline.textContent()) ?? "";
+  await discipline.click();
+
+  await expect(discipline).toHaveAttribute("aria-pressed", "true");
+  for (const row of await rows.all()) await expect(row).toContainText(name);
+
+  await discipline.click();
+
+  await expect(discipline).toHaveAttribute("aria-pressed", "false");
+  await expect(rows).toHaveCount(total);
+});
