@@ -3,6 +3,8 @@ import { defineField, defineType } from "sanity";
 
 export const disciplines = ["Branding", "Design", "Development", "AI"];
 
+export const engagements = ["Independent", "Client", "Agency", "Personal"];
+
 export const project = defineType({
   name: "project",
   title: "Project",
@@ -90,6 +92,13 @@ export const project = defineType({
       name: "order",
       title: "Order",
       type: "number",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "engagement",
+      title: "Type",
+      type: "string",
+      options: { list: engagements },
       validation: (rule) => rule.required(),
     }),
     defineField({

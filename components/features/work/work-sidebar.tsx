@@ -38,6 +38,7 @@ export function WorkSidebar({
       <div className="border-t border-muted pt-sm">
         <WorkInfo
           dateCompleted={project.dateCompleted}
+          engagement={project.engagement}
           disciplines={project.discipline ?? []}
         />
       </div>

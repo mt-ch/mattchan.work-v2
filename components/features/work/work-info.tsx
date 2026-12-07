@@ -18,28 +18,32 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /**
- * Labelled Info rows for the Work sidebar: YEAR and DELIVERABLES.
+ * Labelled Info rows for the Work sidebar: YEAR, TYPE and DELIVERABLES.
  *
  * @param props.dateCompleted - ISO date string; the YEAR row is omitted when unset.
+ * @param props.engagement - How the Project was taken on; the TYPE row is omitted when unset.
  * @param props.disciplines - The Project's disciplines, listed one per line.
  * @returns The Info section, or nothing when there are no rows to show.
  */
 export function WorkInfo({
   dateCompleted,
+  engagement,
   disciplines,
 }: {
   dateCompleted?: string | null;
+  engagement?: string | null;
   disciplines: string[];
 }) {
   const year = dateCompleted
     ? new Date(dateCompleted).getUTCFullYear()
     : undefined;
 
-  if (!year && disciplines.length === 0) return null;
+  if (!year && !engagement && disciplines.length === 0) return null;
 
   return (
     <section className="flex flex-col gap-2xs">
       {year ? <InfoRow label="YEAR">{year}</InfoRow> : null}
+      {engagement ? <InfoRow label="TYPE">{engagement}</InfoRow> : null}
       {disciplines.length > 0 ? (
         <InfoRow label="DELIVERABLES">
           <ul>

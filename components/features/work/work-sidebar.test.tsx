@@ -35,6 +35,7 @@ const project: Project = {
   slug: null,
   summary: null,
   discipline: null,
+  engagement: null,
   dateCompleted: null,
   links: null,
   order: null,
@@ -96,6 +97,19 @@ describe("WorkSidebar", () => {
     render(<WorkSidebar project={project} />);
 
     expect(screen.queryByText("YEAR")).not.toBeInTheDocument();
+  });
+
+  it("hides TYPE when there is no Engagement", () => {
+    render(<WorkSidebar project={project} />);
+
+    expect(screen.queryByText("TYPE")).not.toBeInTheDocument();
+  });
+
+  it("shows TYPE with the Engagement value", () => {
+    render(<WorkSidebar project={{ ...project, engagement: "Client" }} />);
+
+    expect(screen.getByText("TYPE")).toBeInTheDocument();
+    expect(screen.getByText("Client")).toBeInTheDocument();
   });
 
   it("lists every discipline as its own deliverable", () => {

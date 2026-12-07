@@ -1103,6 +1103,31 @@
         },
         "optional": true
       },
+      "engagement": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "Independent"
+            },
+            {
+              "type": "string",
+              "value": "Client"
+            },
+            {
+              "type": "string",
+              "value": "Agency"
+            },
+            {
+              "type": "string",
+              "value": "Personal"
+            }
+          ]
+        },
+        "optional": true
+      },
       "dateCompleted": {
         "type": "objectAttribute",
         "value": {
