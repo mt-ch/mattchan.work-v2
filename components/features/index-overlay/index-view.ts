@@ -15,6 +15,8 @@ export type ProjectRow = {
   slug: string;
   /** The Project's disciplines as one label. */
   discipline: string;
+  /** The Project's disciplines, for filtering. */
+  disciplines: string[];
   /** Year completed, or "Ongoing" when the Project has no completion date. */
   year: string;
 };
@@ -23,6 +25,8 @@ export type ProjectRow = {
 export type IndexView = {
   /** Every Project with a slug, in Sanity order. */
   rows: ProjectRow[];
+  /** Every Project's disciplines, once each, in alphabetical order. */
+  disciplines: string[];
 };
 
 /**
@@ -38,8 +42,22 @@ function toRow(doc: ProjectDoc, slug: string): ProjectRow {
     title: doc.title ?? "",
     slug,
     discipline: (doc.discipline ?? []).join(", "),
+    disciplines: doc.discipline ?? [],
     year: doc.dateCompleted?.slice(0, 4) ?? ONGOING,
   };
+}
+
+/**
+ * Collects the disciplines across Projects, deduped and sorted so the list
+ * keeps its order when Projects are reordered.
+ *
+ * @param projects - Every Project.
+ * @returns The disciplines.
+ */
+function toDisciplines(projects: ProjectsQueryResult): string[] {
+  const all = new Set(projects.flatMap((doc) => doc.discipline ?? []));
+
+  return [...all].sort((a, b) => a.localeCompare(b));
 }
 
 /**
@@ -59,5 +77,21 @@ export function toIndexView({
     doc.slug?.current ? [toRow(doc, doc.slug.current)] : [],
   );
 
-  return { rows };
+  return { rows, disciplines: toDisciplines(projects) };
+}
+
+/**
+ * Narrows the Project list to one discipline.
+ *
+ * @param rows - The Project list rows.
+ * @param discipline - The chosen discipline, or null for every Project.
+ * @returns The rows in that discipline, in order.
+ */
+export function filterRows(
+  rows: ProjectRow[],
+  discipline: string | null,
+): ProjectRow[] {
+  if (!discipline) return rows;
+
+  return rows.filter((row) => row.disciplines.includes(discipline));
 }
