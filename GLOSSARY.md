@@ -5,7 +5,7 @@ A recruiter/client-facing professional portfolio showcasing projects and backgro
 ## Language
 
 **Project**:
-A showcased body of work with its own detail page (the Work page), covering what was built, the role played, and technologies used. Carries a `discipline` (string[]).
+A showcased body of work with its own detail page (the Work page), covering what was built, the role played, and technologies used. Carries a `discipline` (string[]). The Work page labels `discipline` as "Deliverables".
 _Avoid_: Case study, work sample
 
 **Featured Project**:

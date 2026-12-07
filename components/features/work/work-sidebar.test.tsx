@@ -64,4 +64,32 @@ describe("WorkSidebar", () => {
 
     expect(screen.getByText("Design + Development")).toBeInTheDocument();
   });
+
+  it("shows the UTC year of the completion date", () => {
+    render(
+      <WorkSidebar project={{ ...project, dateCompleted: "2024-06-01" }} />,
+    );
+
+    expect(screen.getByText("YEAR")).toBeInTheDocument();
+    expect(screen.getByText("2024")).toBeInTheDocument();
+  });
+
+  it("hides YEAR when there is no completion date", () => {
+    render(<WorkSidebar project={project} />);
+
+    expect(screen.queryByText("YEAR")).not.toBeInTheDocument();
+  });
+
+  it("lists every discipline as its own deliverable", () => {
+    render(
+      <WorkSidebar
+        project={{ ...project, discipline: ["Design", "Development"] }}
+      />,
+    );
+
+    expect(screen.getByText("DELIVERABLES")).toBeInTheDocument();
+    expect(screen.getByText("Design")).toBeInTheDocument();
+    expect(screen.getByText("Development")).toBeInTheDocument();
+    expect(screen.getAllByText("Design + Development")).toHaveLength(1);
+  });
 });
