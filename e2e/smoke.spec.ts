@@ -61,3 +61,31 @@ test("landing overlay shows the piece counter", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText(/^\d{2,} \/ \d{2,} \[SCROLL\]$/)).toBeVisible();
 });
+
+test("work page shows the project title and a BACK link home", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const workLink = page.locator('a[href^="/work/"]').first();
+  await workLink.click();
+
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toBeVisible();
+  await expect(title).toHaveText(/\S/);
+
+  await expect(page.getByRole("link", { name: "BACK" })).toHaveAttribute(
+    "href",
+    "/",
+  );
+  await expect(page.getByText("YEAR", { exact: true })).toBeVisible();
+  await expect(page.getByText("DELIVERABLES", { exact: true })).toBeVisible();
+
+  const about = page.getByRole("region", { name: "About" });
+  await expect(about).toBeVisible();
+  await expect(about).not.toHaveText(/^ABOUT\s*$/i);
+
+  await expect(
+    page.getByRole("link", { name: /NEXT UP \[SCROLL\]/ }),
+  ).toHaveAttribute("href", /\/work\//);
+});

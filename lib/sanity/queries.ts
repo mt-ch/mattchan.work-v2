@@ -65,6 +65,7 @@ export const projectBySlugQuery = defineQuery(`
     slug,
     summary,
     discipline,
+    engagement,
     dateCompleted,
     links,
     order,

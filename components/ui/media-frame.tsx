@@ -117,7 +117,7 @@ export function MediaFrame({
 
   return (
     <div
-      className={`relative ${className} ${extraClassName} overflow-hidden rounded-md`}
+      className={`relative ${className} ${extraClassName} overflow-hidden rounded-sm`}
     >
       <Image
         src={buildImageUrl(image, width, height)}

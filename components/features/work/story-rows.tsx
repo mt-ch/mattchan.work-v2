@@ -146,7 +146,7 @@ export function StoryRows({ story }: { story: Story }) {
         return (
           <div
             key={row._key}
-            className={`grid items-start gap-sm ${stacked ? "lg:aspect-3/2" : "aspect-3/2"} ${
+            className={`grid items-start gap-xs ${stacked ? "lg:aspect-3/2" : "aspect-3/2"} ${
               twoUp
                 ? mediaOnly
                   ? "grid-cols-2"
