@@ -1,45 +1,35 @@
 // React and Next.js
 import Link from "next/link";
-import type { ComponentProps } from "react";
 
 /**
- * A text row linking to a Project's Work page: the title, an optional detail
- * and the year.
+ * A Project list row linking to a Project's Work page: the year and title on
+ * the left, the disciplines on the right.
  *
  * @param props.slug - Slug of the Project's Work page, at `/work/{slug}`.
  * @param props.title - The Project's title.
- * @param props.detail - Muted text between the title and year; left out when empty.
  * @param props.year - The year label.
- * @param props.className - Classes added to the row, such as its padding.
- * @param props.onMouseEnter - Called when the pointer enters the row.
- * @param props.onFocus - Called when the row gains focus.
+ * @param props.disciplines - The discipline label; left out when empty.
  * @returns The link.
  */
 export function WorkLink({
   slug,
   title,
-  detail,
   year,
-  className = "",
-  onMouseEnter,
-  onFocus,
+  disciplines,
 }: {
   slug: string;
   title: string;
-  detail?: string;
   year: string;
-  className?: string;
-} & Pick<ComponentProps<typeof Link>, "onMouseEnter" | "onFocus">) {
+  disciplines: string;
+}) {
   return (
     <Link
       href={`/work/${slug}`}
-      onMouseEnter={onMouseEnter}
-      onFocus={onFocus}
-      className={`type-mono-caption flex gap-xs text-foreground hover:text-muted focus-visible:text-muted ${className}`}
+      className="type-mono-caption flex gap-xs py-xs text-foreground hover:text-muted focus-visible:text-muted"
     >
-      <span className="flex-1">{title}</span>
-      {detail ? <span className="text-muted">{detail}</span> : null}
       <span className="text-muted">{year}</span>
+      <span className="flex-1">{title}</span>
+      {disciplines ? <span className="text-muted">{disciplines}</span> : null}
     </Link>
   );
 }

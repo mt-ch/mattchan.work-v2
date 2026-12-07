@@ -1,23 +1,13 @@
 "use client";
 
 // React and Next.js
-import {
-  useEffect,
-  useLayoutEffect,
-  useState,
-  type ReactNode,
-  type Ref,
-  type RefObject,
-} from "react";
+import { useEffect, useLayoutEffect, type Ref, type RefObject } from "react";
 
 // Shared modules
 import { IdentityHeader } from "@/components/layout/identity-header";
 
 // Local modules
-import { DisciplineFilter } from "./discipline-filter";
 import type { IndexView } from "./index-view";
-import type { OwnerDetails } from "./owner-details";
-import { OwnerDetailsList } from "./owner-details-list";
 import { ProjectPanel } from "./project-panel";
 
 /**
@@ -82,34 +72,31 @@ function useModalDialog(
 }
 
 /**
- * The expanded Identity card, the Index's left panel.
+ * The expanded Identity card, the Index's left panel: for now just its header.
  *
  * @param props.ref - Ref to the card, which the open motion grows.
- * @param props.details - The owner's details from About.
- * @param props.projectCount - How many Projects the Index lists.
+ * @param props.name - The owner's name.
+ * @param props.headline - What the owner does.
  * @param props.onMinimize - Closes the Index.
- * @param props.children - Blocks below the header, such as the disciplines.
  * @returns The expanded card.
  */
 function ExpandedCard({
   ref,
-  details,
-  projectCount,
+  name,
+  headline,
   onMinimize,
-  children,
 }: {
   ref: Ref<HTMLElement>;
-  details: OwnerDetails;
-  projectCount: number;
+  name: string;
+  headline: string;
   onMinimize: () => void;
-  children?: ReactNode;
 }) {
   return (
     <section
       ref={ref}
       className="flex shrink-0 flex-col overflow-hidden rounded-sm bg-foreground lg:col-span-4 lg:self-start"
     >
-      <IdentityHeader name={details.name} headline={details.headline} as="h2">
+      <IdentityHeader name={name} headline={headline} as="h2">
         <button
           type="button"
           onClick={onMinimize}
@@ -118,9 +105,6 @@ function ExpandedCard({
           Minimize
         </button>
       </IdentityHeader>
-
-      <OwnerDetailsList projectCount={projectCount} details={details} />
-      {children}
     </section>
   );
 }
@@ -136,9 +120,9 @@ type IndexDialogProps = {
 
 /**
  * The Index: an opaque overlay on the Landing holding the expanded Identity
- * card on the left and, on the right, the Preview beside the Project list,
- * which scrolls in its own column. Below lg it is one full-screen sheet that
- * stacks the card above the Project list in a single scroll, with no Preview.
+ * card on the left and, filling the right column, the Project list under
+ * "Work", which scrolls in its own column. Below lg it is one full-screen
+ * sheet that stacks the card above Work in a single scroll.
  *
  * @param props.open - Whether the Index is on screen, including while it animates closed.
  * @param props.onClose - Closes the Index (Minimize, Esc).
@@ -155,7 +139,6 @@ export function IndexDialog({
   cardRef,
 }: IndexDialogProps) {
   useModalDialog(dialogRef, open, onClose);
-  const [discipline, setDiscipline] = useState<string | null>(null);
 
   return (
     <dialog
@@ -165,24 +148,12 @@ export function IndexDialog({
     >
       <ExpandedCard
         ref={cardRef}
-        details={view.owner}
-        projectCount={view.projectCount}
+        name={view.name}
+        headline={view.headline}
         onMinimize={onClose}
-      >
-        <DisciplineFilter
-          disciplines={view.disciplines}
-          active={discipline}
-          onChange={setDiscipline}
-        />
-      </ExpandedCard>
-
-      {/* Remounting on each open resets the Preview to the bio, since a row
-          hovered when the Index closed never reports the pointer leaving */}
-      <ProjectPanel
-        key={open ? "shown" : "hidden"}
-        view={view}
-        discipline={discipline}
       />
+
+      <ProjectPanel rows={view.rows} />
     </dialog>
   );
 }

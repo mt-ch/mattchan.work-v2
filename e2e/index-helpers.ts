@@ -27,7 +27,7 @@ export async function projectListOpacity(page: Page) {
     page
       .getByRole("dialog", { name: "Index" })
       // Hidden too: a fully faded-out panel is also visibility: hidden
-      .getByRole("region", { name: "Project list", includeHidden: true })
+      .getByRole("region", { name: "Work", includeHidden: true })
       .evaluate((el) => {
         let opacity = 1;
         for (let node: Element | null = el; node; node = node.parentElement) {
