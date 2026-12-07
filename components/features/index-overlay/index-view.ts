@@ -1,6 +1,9 @@
 // Shared modules
 import type { AboutQueryResult, ProjectsQueryResult } from "@/sanity.types";
 
+// Local modules
+import { toOwnerDetails, type OwnerDetails } from "./owner-details";
+
 type ProjectDoc = ProjectsQueryResult[number];
 
 /** Year label for a Project still in progress. */
@@ -23,6 +26,10 @@ export type ProjectRow = {
 export type IndexView = {
   /** Every Project with a slug, in Sanity order. */
   rows: ProjectRow[];
+  /** How many Projects the Index lists. */
+  projectCount: number;
+  /** The owner's details from About for the expanded Identity card. */
+  owner: OwnerDetails;
 };
 
 /**
@@ -50,6 +57,7 @@ function toRow(doc: ProjectDoc, slug: string): ProjectRow {
  * @returns The Index view.
  */
 export function toIndexView({
+  about,
   projects,
 }: {
   about: AboutQueryResult;
@@ -59,5 +67,5 @@ export function toIndexView({
     doc.slug?.current ? [toRow(doc, doc.slug.current)] : [],
   );
 
-  return { rows };
+  return { rows, projectCount: rows.length, owner: toOwnerDetails(about) };
 }

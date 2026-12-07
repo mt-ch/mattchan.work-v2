@@ -5,6 +5,8 @@ import { useEffect, useRef } from "react";
 
 // Local modules
 import type { IndexView } from "./index-view";
+import type { OwnerDetails } from "./owner-details";
+import { OwnerDetailsList } from "./owner-details-list";
 import { ProjectList } from "./project-list";
 
 /**
@@ -45,16 +47,22 @@ function useModalDialog(open: boolean, onClose: () => void) {
  *
  * @param props.name - The owner's name.
  * @param props.headline - One or two lines describing what they do.
+ * @param props.projectCount - How many Projects the Index lists.
+ * @param props.details - The owner's details from About.
  * @param props.onMinimize - Closes the Index.
  * @returns The expanded card.
  */
 function ExpandedCard({
   name,
   headline,
+  projectCount,
+  details,
   onMinimize,
 }: {
   name: string;
   headline: string;
+  projectCount: number;
+  details: OwnerDetails;
   onMinimize: () => void;
 }) {
   return (
@@ -74,6 +82,8 @@ function ExpandedCard({
           Minimize
         </button>
       </div>
+
+      <OwnerDetailsList projectCount={projectCount} details={details} />
     </section>
   );
 }
@@ -111,7 +121,13 @@ export function IndexDialog({
       aria-label="Index"
       className="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none flex-col gap-sm overflow-y-auto bg-background p-sm open:flex lg:grid-cols-12 lg:overflow-hidden lg:p-xs lg:open:grid"
     >
-      <ExpandedCard name={name} headline={headline} onMinimize={onClose} />
+      <ExpandedCard
+        name={name}
+        headline={headline}
+        projectCount={view.projectCount}
+        details={view.owner}
+        onMinimize={onClose}
+      />
 
       <section
         aria-label="Project list"
