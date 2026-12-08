@@ -29,10 +29,18 @@ export function QueueCaptions({
 
   return (
     <>
-      <p aria-hidden className={`${CAPTION} left-xs max-w-1/3 truncate`}>
+      <p
+        data-landing-caption
+        aria-hidden
+        className={`${CAPTION} left-xs max-w-1/3 truncate`}
+      >
         {captionFor(pieces[index])}
       </p>
-      <p aria-hidden className={`${CAPTION} right-xs tabular-nums`}>
+      <p
+        data-landing-caption
+        aria-hidden
+        className={`${CAPTION} right-xs tabular-nums`}
+      >
         {formatCounter(index, pieces.length)} [SCROLL]
       </p>
     </>

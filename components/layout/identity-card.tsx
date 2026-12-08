@@ -1,5 +1,5 @@
 // React and Next.js
-import type { Ref } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 // Shared modules
 import { Availability } from "@/components/ui/availability";
@@ -9,36 +9,44 @@ import { IdentityHeader } from "./identity-header";
 
 type AvailabilityStatus = { status: string; isAvailable: boolean };
 
+/** The card's toggle: whether the card is expanded, and what a click does. */
+export type IdentityCardToggle = {
+  expanded: boolean;
+  onToggle: () => void;
+  /** Whether the toggle takes focus as the page loads, as when it loads expanded. */
+  focusOnLoad?: boolean;
+};
+
 /**
- * The card's "Expand" button, stretched over the whole card so any click on
- * it expands.
+ * The card's one toggle, reading "Expand" or "Close". Collapsed, it is
+ * stretched over the whole card so any click on it expands; expanded, only
+ * the button itself closes.
  *
- * @param props.onExpand - Called on click.
- * @param props.expandRef - Ref to the button.
+ * @param props.toggle - Whether the card is expanded, the click handler, and whether it takes focus on load.
  * @returns The button.
  */
-function ExpandButton({
-  onExpand,
-  expandRef,
-}: {
-  onExpand: () => void;
-  expandRef?: Ref<HTMLButtonElement>;
-}) {
+function ToggleButton({ toggle }: { toggle: IdentityCardToggle }) {
+  const { expanded, onToggle, focusOnLoad = false } = toggle;
+
   return (
     <button
-      ref={expandRef}
       type="button"
-      onClick={onExpand}
-      className="type-mono-caption pointer-events-auto text-surface underline after:absolute after:inset-0 after:content-['']"
+      onClick={onToggle}
+      aria-expanded={expanded}
+      // Loading expanded opens a modal Index, so focus starts inside it
+      autoFocus={focusOnLoad}
+      className={`type-mono-caption pointer-events-auto text-surface underline ${
+        expanded ? "" : "after:absolute after:inset-0 after:content-['']"
+      }`}
     >
-      Expand
+      {expanded ? "Close" : "Expand"}
     </button>
   );
 }
 
 /**
  * The card's contact row: availability (or a "Collaborations" heading) over
- * the email link, which sits above the stretched Expand button.
+ * the email link, which sits above the stretched toggle.
  *
  * @param props.email - Contact address, shown as a mailto link.
  * @param props.availability - Status line and whether it lights the green dot, or null.
@@ -73,17 +81,36 @@ function ContactRow({
   );
 }
 
+/** Props for {@link IdentityCard}. */
+type IdentityCardProps = {
+  name: string;
+  headline: string;
+  email: string;
+  availability?: AvailabilityStatus | null;
+  toggle?: IdentityCardToggle;
+  cardRef?: Ref<HTMLElement>;
+  headRef?: Ref<HTMLDivElement>;
+  className?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
+};
+
 /**
  * Card naming the site owner, with their headline, availability and contact
- * email. When given `onExpand`, the whole card is an "Expand" button; the
- * email link stays clickable on top of it.
+ * email: its head. Given a toggle it expands in place into the Index, keeping
+ * its head where it is and unfolding `children` below it; collapsed, the
+ * whole card is its "Expand" button, with the email link clickable on top.
  *
  * @param props.name - The owner's name.
  * @param props.headline - One or two lines describing what they do.
  * @param props.email - Contact address, shown as a mailto link; the row is hidden when empty.
  * @param props.availability - Status line and whether it lights the green dot; when unset the contact row is headed "Collaborations".
- * @param props.onExpand - Called when the card is clicked; without it the card is static.
- * @param props.expandRef - Ref to the Expand button, so focus can return to it.
+ * @param props.toggle - Whether the card is expanded and what its toggle does; without it the card is static.
+ * @param props.cardRef - Ref to the card.
+ * @param props.headRef - Ref to the head, the part shown while collapsed.
+ * @param props.className - Layout classes for the card.
+ * @param props.style - Inline styles for the card.
+ * @param props.children - What unfolds below the head when expanded.
  * @returns The identity card.
  */
 export function IdentityCard({
@@ -91,24 +118,29 @@ export function IdentityCard({
   headline,
   email,
   availability,
-  onExpand,
-  expandRef,
-}: {
-  name: string;
-  headline: string;
-  email: string;
-  availability?: AvailabilityStatus | null;
-  onExpand?: () => void;
-  expandRef?: Ref<HTMLButtonElement>;
-}) {
+  toggle,
+  cardRef,
+  headRef,
+  className = "",
+  style,
+  children,
+}: IdentityCardProps) {
   return (
-    <section className="relative flex flex-col overflow-hidden rounded-sm bg-foreground">
-      <IdentityHeader name={name} headline={headline} as="h1">
-        {onExpand ? (
-          <ExpandButton onExpand={onExpand} expandRef={expandRef} />
+    <section
+      ref={cardRef}
+      style={style}
+      className={`relative flex flex-col overflow-hidden rounded-sm bg-foreground ${className}`}
+    >
+      <div ref={headRef} className="flex shrink-0 flex-col">
+        <IdentityHeader name={name} headline={headline} as="h1">
+          {toggle ? <ToggleButton toggle={toggle} /> : null}
+        </IdentityHeader>
+        {email ? (
+          <ContactRow email={email} availability={availability} />
         ) : null}
-      </IdentityHeader>
-      {email ? <ContactRow email={email} availability={availability} /> : null}
+      </div>
+
+      {children}
     </section>
   );
 }

@@ -6,4 +6,4 @@ Motion media queries (reduced motion, desktop breakpoint) live in `lib/motion`; 
 
 ## Amendment: GSAP also drives the Index
 
-GSAP is no longer limited to the Landing stream. The Index uses it too, for consistency with its existing open motion (GSAP Flip growing the card): the Project list rows grow and shrink by height with GSAP tweens, and the open Reel scrolls on the GSAP ticker. The same rules hold: client components only, and reduced motion turns the motion off.
+GSAP is no longer limited to the Landing stream. The Index uses it too, for the Identity card expanding into it (a clip-path reveal on separate opening and closing timelines): the Project list rows grow and shrink by height with GSAP tweens, and the open Reel scrolls on the GSAP ticker. The same rules hold: client components only, and reduced motion turns the motion off.

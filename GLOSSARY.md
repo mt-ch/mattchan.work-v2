@@ -59,16 +59,16 @@ A single image or video shown in the Queue, with its orientation (portrait 4:5 o
 _Avoid_: Tile, Card (a card is how a piece appears in the Queue)
 
 **Identity card**:
-The collapsed card at the top-left of the Landing holding the site owner's name, headline and email. Clicking it opens the Index.
+The card at the top-left of the Landing holding the site owner's name, headline, availability and email. Clicking it expands it in place into the Index: it is the same card throughout, keeping everything it showed and unfolding About and the New piece below.
 _Avoid_: Profile card, header, about card
 
 **Index**:
-The overlay on the Landing that the Identity card expands into, holding the expanded card (with the About bio and the New piece) and the Project list (see ADR 0014). An overlay, not a page.
+The overlay on the Landing made of the expanded Identity card (with the About bio and the New piece) beside the Project list (see ADR 0014). It is not a separate panel laid over the card: the card itself expands. An overlay, not a page.
 _Avoid_: Drawer, modal, menu, about page
 
 **Project list**:
-The list of every Project inside the Index, headed "Work", one row per Project linking to its Work page. One row at a time is open, showing that Project's Reel; the open row moves on by itself in a loop, and hovering or focusing a row opens it instead.
-_Avoid_: Feed, archive, project index, accordion
+The list of every Project inside the Index, headed "Work", one row per Project linking to its Work page. One row at a time is open, showing that Project's Reel; the open row moves on by itself in a loop, and deliberately hovering (not rows sliding under a still pointer) or focusing a row opens it instead.
+_Avoid_: Feed, archive, project index, accordion, Work panel
 
 **Reel**:
 The horizontal strip of a Project's story images that scrolls by itself inside its open Project list row.
