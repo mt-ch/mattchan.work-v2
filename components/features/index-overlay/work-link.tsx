@@ -2,9 +2,6 @@
 import Link from "next/link";
 import type { PointerEvent, ReactNode } from "react";
 
-// Local modules
-import { indexMotionConfig } from "./motion-config";
-
 /**
  * Whether a pointer move was the visitor's own, rather than one the browser
  * sends as the page lays out or scrolls under a still pointer.
@@ -58,10 +55,7 @@ export function WorkLink({
       className="group flex flex-col"
     >
       <span
-        className="type-mono-caption flex gap-xs px-xs py-sm text-surface transition-colors group-hover:text-muted group-focus-visible:text-muted"
-        style={{
-          transitionDuration: `${indexMotionConfig.rows.hoverColourMs}ms`,
-        }}
+        className="type-mono-caption flex gap-xs px-xs py-sm text-surface transition-colors duration-(--index-hover-ms) group-hover:text-muted group-focus-visible:text-muted"
       >
         <span className="text-muted">{year}</span>
         <span className="flex-1">{title}</span>

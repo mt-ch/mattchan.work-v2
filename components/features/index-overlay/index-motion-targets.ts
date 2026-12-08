@@ -12,12 +12,22 @@ export type IndexMotionTargets = {
   head: HTMLElement;
   /** About and the New piece, unfolding below the head; null while closed. */
   body: HTMLElement | null;
-  /** The Work panel; null while closed. */
+  /** The Project list's section beside the card; null while closed. */
   panel: HTMLElement | null;
   /** The Landing behind: the Queue, which dims and eases back. */
   queue: HTMLElement | null;
   /** The Landing's socials and the Queue's middle caption, which fade out. */
   captions: Element[];
+};
+
+/** How an opening or closing timeline should run. */
+export type IndexTimelineOptions = {
+  /** Whether to run the desktop choreography rather than the mobile one. */
+  desktop: boolean;
+  /** Whether the Index starts at rest, rather than mid-way through a motion. */
+  fromRest: boolean;
+  /** Called when the timeline reaches its end. */
+  onDone: () => void;
 };
 
 /**
@@ -59,9 +69,9 @@ export function panelClip(shown: number): string {
 }
 
 /**
- * The Project list's rows inside the Work panel.
+ * The Project list's rows.
  *
- * @param panel - The Work panel, or null while closed.
+ * @param panel - The Project list's section, or null while closed.
  * @returns The rows, in order.
  */
 export function rowsOf(panel: HTMLElement | null): HTMLElement[] {
@@ -111,17 +121,32 @@ export function setNow(target: Target, vars: gsap.TweenVars) {
 }
 
 /**
- * Drops every inline style the Index's motion left, once it is at rest.
+ * Puts everything where it rests once the Index's motion has ended: the
+ * Index itself drops its motion's inline styles, and the Landing behind
+ * stays eased back while the Index is open (including when the page loads
+ * open), or returns to how it was.
  *
  * @param targets - The Index's elements.
+ * @param easedBack - Whether the Landing rests eased back.
  */
-export function clearIndexMotion(targets: IndexMotionTargets) {
+export function settleIndexMotion(
+  targets: IndexMotionTargets,
+  easedBack: boolean,
+) {
   const { card, body, panel, queue, captions } = targets;
+  const { queueScale, queueOpacity } = indexMotionConfig.landing;
 
   setNow(card, { clearProps: "clipPath" });
   setNow(body, { clearProps: "opacity" });
   setNow(panel, { clearProps: "clipPath,opacity" });
   setNow(rowsOf(panel), { clearProps: "opacity,transform" });
+
+  if (easedBack) {
+    setNow(queue, { scale: queueScale, opacity: queueOpacity });
+    setNow(captions, { autoAlpha: 0 });
+    return;
+  }
+
   setNow(queue, { clearProps: "opacity,transform" });
   setNow(captions, { clearProps: "opacity,visibility" });
 }

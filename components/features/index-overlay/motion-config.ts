@@ -1,3 +1,9 @@
+// Third-party libraries
+import { gsap } from "gsap";
+import { CustomEase } from "gsap/CustomEase";
+
+gsap.registerPlugin(CustomEase);
+
 /**
  * Tunable timings and easing for the Index's motion, kept in one place so
  * they can be tuned together by eye. Times are all in ms.
@@ -24,9 +30,9 @@ export const indexMotionConfig = {
     bodyDelayMs: 200,
     /** Ms About and the New piece take to fade in. */
     bodyMs: 500,
-    /** Ms into the reveal that the Work panel starts wiping in. */
+    /** Ms into the reveal that the Project list starts wiping in. */
     panelDelayMs: 450,
-    /** Ms the Work panel takes to wipe in from the card's edge. */
+    /** Ms the Project list takes to wipe in from the card's edge. */
     panelMs: 700,
     /** Ms into the wipe that the first Project list row starts arriving. */
     rowsDelayMs: 200,
@@ -41,7 +47,7 @@ export const indexMotionConfig = {
   exit: {
     /** GSAP ease for every part of the exit. */
     ease: "power3.in",
-    /** Ms the Work panel takes to wipe back to the card's edge. */
+    /** Ms the Project list takes to wipe back to the card's edge. */
     panelMs: 350,
     /** Ms after the panel starts leaving that the card starts collapsing. */
     cardDelayMs: 100,
@@ -76,3 +82,22 @@ export const indexMotionConfig = {
     exitMs: 400,
   },
 } as const;
+
+/** The Index's shared ease, for GSAP. */
+export const INDEX_EASE = CustomEase.create(
+  "indexEase",
+  indexMotionConfig.ease.join(","),
+);
+
+/** The Index's shared ease, for CSS transitions. */
+export const INDEX_EASE_CSS = `cubic-bezier(${indexMotionConfig.ease.join(",")})`;
+
+/**
+ * Converts a config time to the seconds GSAP takes.
+ *
+ * @param ms - Milliseconds, as the config gives them.
+ * @returns The same time in seconds.
+ */
+export function toSeconds(ms: number): number {
+  return ms / 1000;
+}

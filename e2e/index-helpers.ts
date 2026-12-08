@@ -36,11 +36,11 @@ export function identityCard(page: Page) {
 }
 
 /**
- * Reads whether the Work panel is fully on screen: it and every ancestor up
+ * Reads whether the Project list is fully on screen: it and every ancestor up
  * to the Index are opaque and unclipped, so its entrance has ended.
  *
  * @param page - The Playwright page with the Index open.
- * @returns True once the Work panel has fully arrived.
+ * @returns True once the Project list has fully arrived.
  */
 export async function workFullyShown(page: Page) {
   return (
@@ -58,6 +58,28 @@ export async function workFullyShown(page: Page) {
         return true;
       })
   );
+}
+
+/**
+ * Reads whether the Landing behind the Index is eased back: the Queue dimmed
+ * and the Landing overlay's captions faded out.
+ *
+ * @param page - The Playwright page on the Landing.
+ * @returns True while the Queue is dimmed and every caption is hidden.
+ */
+export async function landingEasedBack(page: Page) {
+  return page.evaluate(() => {
+    const queue = document.querySelector("[data-queue]");
+    const captions = document.querySelectorAll("[data-landing-caption]");
+    if (!queue) return false;
+
+    const dimmed = Number(getComputedStyle(queue).opacity) < 1;
+    const hidden = Array.from(captions).every((el) => {
+      const style = getComputedStyle(el);
+      return Number(style.opacity) === 0 || style.visibility === "hidden";
+    });
+    return dimmed && hidden;
+  });
 }
 
 /**

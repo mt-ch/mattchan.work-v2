@@ -8,7 +8,7 @@ import { LabelledSection } from "./labelled-section";
 import { ProjectList } from "./project-list";
 
 /**
- * The Index's Work panel: the Project list under a "Work" heading, filling
+ * The Index's Project list under its "Work" heading, filling
  * the columns beside the card and scrolling on its own. Below `lg` it sits
  * under the card. Scroll anchoring is off so rows changing height never jump
  * its scroll.

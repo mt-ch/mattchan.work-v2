@@ -19,7 +19,7 @@ import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 
 // Local modules
 import {
-  clearIndexMotion,
+  settleIndexMotion,
   type IndexMotionTargets,
 } from "./index-motion-targets";
 import {
@@ -29,15 +29,33 @@ import {
   type IndexPhaseEvent,
   type IndexRest,
 } from "./index-phase";
-import { buildCloseTimeline, buildOpenTimeline } from "./index-timelines";
+import { buildCloseTimeline } from "./index-close-timeline";
+import { buildOpenTimeline } from "./index-open-timeline";
 
-/** Refs to the elements the Index's motion moves. */
-type IndexMotionRefs = {
+/** Refs to the Index's own elements that its motion moves. */
+export type IndexLayerRefs = {
+  /** The Identity card. */
   card: RefObject<HTMLElement | null>;
+  /** The card's collapsed contents. */
   head: RefObject<HTMLDivElement | null>;
+  /** About and the New piece, unfolding below the head. */
   body: RefObject<HTMLDivElement | null>;
+  /** The Project list's section. */
   panel: RefObject<HTMLElement | null>;
+};
+
+/** Refs to every element the Index's motion moves, the Landing behind included. */
+type IndexMotionRefs = IndexLayerRefs & {
+  /** The Landing behind the Index. */
   landing: RefObject<HTMLDivElement | null>;
+};
+
+/** How the Index's motion runs in this browser. */
+type MotionSettings = {
+  /** Whether the desktop choreography runs. */
+  desktop: boolean;
+  /** Whether motion is allowed, rather than reduced. */
+  motionAllowed: boolean;
 };
 
 /**
@@ -68,31 +86,34 @@ function readTargets(refs: IndexMotionRefs): IndexMotionTargets | null {
 /**
  * Runs the timeline for each moving phase: opening and closing each build
  * their own, and one that interrupts the other starts from wherever
- * everything is. At rest, it drops the motion's inline styles.
+ * everything is. At rest, it settles everything in place, keeping the
+ * Landing eased back on desktop while the Index is open.
  *
  * @param phase - Where the Index is in its motion.
- * @param desktop - Whether the desktop choreography runs.
+ * @param settings - Whether the desktop choreography runs and motion is allowed.
  * @param refs - Refs to the elements the motion moves.
  * @param dispatch - Reports when a timeline reaches its end.
  */
 function usePhaseTimelines(
   phase: IndexPhase,
-  desktop: boolean,
+  { desktop, motionAllowed }: MotionSettings,
   refs: IndexMotionRefs,
   dispatch: ActionDispatch<[IndexPhaseEvent]>,
 ) {
   const timeline = useRef<gsap.core.Timeline | null>(null);
+  // The refs object is new each render but its refs never change
   const refsAtMount = useRef(refs);
 
   // Layout effect so each phase's starting styles apply before it paints
   useLayoutEffect(() => {
     const targets = readTargets(refsAtMount.current);
-    const running = timeline.current;
-    running?.kill();
+    const interrupted = timeline.current;
+    interrupted?.kill();
     timeline.current = null;
 
     if (phase === "open" || phase === "closed") {
-      if (targets) clearIndexMotion(targets);
+      const easedBack = phase === "open" && desktop && motionAllowed;
+      if (targets) settleIndexMotion(targets, easedBack);
       return;
     }
 
@@ -102,8 +123,9 @@ function usePhaseTimelines(
     if (!targets) return onDone();
 
     const build = phase === "opening" ? buildOpenTimeline : buildCloseTimeline;
-    timeline.current = build(targets, { desktop, fromRest: !running, onDone });
-  }, [phase, desktop, dispatch]);
+    const fromRest = !interrupted;
+    timeline.current = build(targets, { desktop, fromRest, onDone });
+  }, [phase, desktop, motionAllowed, dispatch]);
 
   // Stop any motion on unmount
   useEffect(() => () => void timeline.current?.kill(), []);
@@ -117,14 +139,17 @@ function usePhaseTimelines(
  * does when the page loads open.
  *
  * @param open - Whether the Index is requested open.
- * @returns Refs for the card, its head and unfolding body, the Work panel
- * and the Landing behind it, and where the Index is in its motion.
+ * @returns Refs for the layer's card, its head and unfolding body and the
+ * Project list's section; a ref for the Landing behind it; and where the
+ * Index is in its motion.
  */
 export function useIndexMotion(open: boolean) {
-  const cardRef = useRef<HTMLElement>(null);
-  const headRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
+  const layerRefs: IndexLayerRefs = {
+    card: useRef<HTMLElement>(null),
+    head: useRef<HTMLDivElement>(null),
+    body: useRef<HTMLDivElement>(null),
+    panel: useRef<HTMLElement>(null),
+  };
   const landingRef = useRef<HTMLDivElement>(null);
   const motionAllowed = useMotionAllowed();
   const desktop = useDesktop();
@@ -140,21 +165,8 @@ export function useIndexMotion(open: boolean) {
     dispatch({ type: open ? "open" : "close", animate: motionAllowed });
   }, [open, motionAllowed]);
 
-  const refs = {
-    card: cardRef,
-    head: headRef,
-    body: bodyRef,
-    panel: panelRef,
-    landing: landingRef,
-  };
-  usePhaseTimelines(phase, desktop, refs, dispatch);
+  const refs = { ...layerRefs, landing: landingRef };
+  usePhaseTimelines(phase, { desktop, motionAllowed }, refs, dispatch);
 
-  return {
-    cardRef,
-    headRef,
-    bodyRef,
-    panelRef,
-    landingRef,
-    motion: toIndexMotion(phase),
-  };
+  return { layerRefs, landingRef, motion: toIndexMotion(phase) };
 }

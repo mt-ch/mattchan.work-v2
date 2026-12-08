@@ -42,7 +42,7 @@ export function IndexLanding({
   initialOpen,
 }: IndexLandingProps) {
   const { open, openIndex, closeIndex } = useIndexOpen(initialOpen);
-  const { landingRef, motion, ...refs } = useIndexMotion(open);
+  const { layerRefs, landingRef, motion } = useIndexMotion(open);
   const { shown } = motion;
 
   return (
@@ -59,7 +59,7 @@ export function IndexLanding({
         about={about}
         view={view}
         motion={motion}
-        {...refs}
+        refs={layerRefs}
         onOpen={openIndex}
         onClose={closeIndex}
       />

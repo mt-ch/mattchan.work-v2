@@ -2,7 +2,12 @@
 import { expect, test } from "@playwright/test";
 
 // Local modules
-import { cardToggle, openIndex, workFullyShown } from "./index-helpers";
+import {
+  cardToggle,
+  landingEasedBack,
+  openIndex,
+  workFullyShown,
+} from "./index-helpers";
 
 test("loading /?index lands on the Index open, without the open motion", async ({
   page,
@@ -11,6 +16,25 @@ test("loading /?index lands on the Index open, without the open motion", async (
 
   await expect(page.getByRole("dialog", { name: "Index" })).toBeVisible();
   expect(await workFullyShown(page)).toBe(true);
+});
+
+test("loading /?index lands with the Landing eased back", async ({ page }) => {
+  await page.goto("/?index");
+
+  await expect(page.getByRole("dialog", { name: "Index" })).toBeVisible();
+  expect(await landingEasedBack(page)).toBe(true);
+});
+
+test("the Landing stays eased back once the Index has opened", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openIndex(page);
+  await expect.poll(() => workFullyShown(page)).toBe(true);
+
+  // Still eased back a moment after the opening has settled
+  await page.waitForTimeout(300);
+  expect(await landingEasedBack(page)).toBe(true);
 });
 
 test.describe("under reduced motion", () => {
