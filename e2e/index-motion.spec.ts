@@ -139,3 +139,55 @@ test("the Queue stays visible behind the Index", async ({ page }) => {
   await expect(index).toBeHidden();
   await expect(queue).toBeVisible();
 });
+
+test("About fades in before the New piece as the card reveals each", async ({
+  page,
+}) => {
+  await page.goto("/?index");
+  const index = page.getByRole("dialog", { name: "Index" });
+  const sections = index.getByRole("region", { name: /^(About|New)$/ });
+  await expect(index).toBeVisible();
+  test.skip((await sections.count()) < 2, "Needs an About bio and a New piece");
+  await index.getByRole("button", { name: "Close" }).click();
+  await expect(index).toBeHidden();
+
+  const samples = await page.evaluate(sampleOpening);
+
+  expect(samples.some(([about, next]) => about > 0.5 && next === 0)).toBe(true);
+  expect(samples.every(([about, next]) => next <= about)).toBe(true);
+});
+
+/**
+ * Opens the Index from inside the page and samples, every frame of the
+ * opening, how opaque About and the New piece look.
+ *
+ * @returns Pairs of About's and the New piece's effective opacity.
+ */
+async function sampleOpening() {
+  /** Multiplies the opacity of an element and its ancestors. */
+  const opacityOf = (el: Element | null) => {
+    let shown = 1;
+    for (let node = el; node; node = node.parentElement) {
+      shown *= Number(getComputedStyle(node).opacity);
+    }
+    return shown;
+  };
+  /** Finds a card section by its heading. */
+  const section = (label: string) =>
+    Array.from(document.querySelectorAll("section")).find(
+      (el) => el.firstElementChild?.textContent === label,
+    ) ?? null;
+
+  const toggle = Array.from(document.querySelectorAll("button")).find(
+    (el) => el.textContent === "Expand",
+  );
+  toggle?.click();
+
+  const samples: [number, number][] = [];
+  const end = performance.now() + 1200;
+  while (performance.now() < end) {
+    await new Promise(requestAnimationFrame);
+    samples.push([opacityOf(section("About")), opacityOf(section("New"))]);
+  }
+  return samples;
+}

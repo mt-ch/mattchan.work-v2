@@ -26,9 +26,7 @@ export const indexMotionConfig = {
   enter: {
     /** Ms the Identity card takes to reveal down to its full height. */
     cardMs: 800,
-    /** Ms into the reveal that About and the New piece start fading in. */
-    bodyDelayMs: 200,
-    /** Ms About and the New piece take to fade in. */
+    /** Ms About and the New piece each take to fade in, from when the reveal reaches it. */
     bodyMs: 500,
     /** Ms into the reveal that the Project list starts wiping in. */
     panelDelayMs: 450,

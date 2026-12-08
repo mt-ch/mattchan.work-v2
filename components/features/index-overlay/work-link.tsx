@@ -54,9 +54,7 @@ export function WorkLink({
       onFocus={onFocus}
       className="group flex flex-col"
     >
-      <span
-        className="type-mono-caption flex gap-xs px-xs py-sm text-surface transition-colors duration-(--index-hover-ms) group-hover:text-muted group-focus-visible:text-muted"
-      >
+      <span className="type-mono-caption flex gap-xs px-xs py-sm text-surface transition-colors duration-(--index-hover-ms) group-hover:text-muted group-focus-visible:text-muted">
         <span className="text-muted">{year}</span>
         <span className="flex-1">{title}</span>
         {disciplines ? <span>{disciplines}</span> : null}

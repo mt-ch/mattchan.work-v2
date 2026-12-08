@@ -78,6 +78,16 @@ export function rowsOf(panel: HTMLElement | null): HTMLElement[] {
   return panel ? Array.from(panel.querySelectorAll("ul > li")) : [];
 }
 
+/**
+ * The sections unfolding in the card's body: About, then the New piece.
+ *
+ * @param body - The card's body, or null while closed.
+ * @returns The sections, top to bottom.
+ */
+export function sectionsOf(body: HTMLElement | null): HTMLElement[] {
+  return body ? (Array.from(body.children) as HTMLElement[]) : [];
+}
+
 /** Something a tween may move: one element, several, or none mounted. */
 type Target = Element | null | (Element | null)[];
 
@@ -137,7 +147,7 @@ export function settleIndexMotion(
   const { queueScale, queueOpacity } = indexMotionConfig.landing;
 
   setNow(card, { clearProps: "clipPath" });
-  setNow(body, { clearProps: "opacity" });
+  setNow([body, ...sectionsOf(body)], { clearProps: "opacity" });
   setNow(panel, { clearProps: "clipPath,opacity" });
   setNow(rowsOf(panel), { clearProps: "opacity,transform" });
 
