@@ -18,10 +18,12 @@ import { useDesktop } from "@/lib/motion/use-desktop";
 import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 
 // Local modules
+import { buildCloseTimeline } from "./index-close-timeline";
 import {
   settleIndexMotion,
   type IndexMotionTargets,
 } from "./index-motion-targets";
+import { buildOpenTimeline } from "./index-open-timeline";
 import {
   nextIndexPhase,
   toIndexMotion,
@@ -29,8 +31,6 @@ import {
   type IndexPhaseEvent,
   type IndexRest,
 } from "./index-phase";
-import { buildCloseTimeline } from "./index-close-timeline";
-import { buildOpenTimeline } from "./index-open-timeline";
 
 /** Refs to the Index's own elements that its motion moves. */
 export type IndexLayerRefs = {

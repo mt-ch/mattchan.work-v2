@@ -68,7 +68,7 @@ _Avoid_: Drawer, modal, menu, about page
 
 **Project list**:
 The list of every Project inside the Index, headed "Work", one row per Project linking to its Work page. One row at a time is open, showing that Project's Reel; the open row moves on by itself in a loop, and deliberately hovering (not rows sliding under a still pointer) or focusing a row opens it instead.
-_Avoid_: Feed, archive, project index, accordion
+_Avoid_: Feed, archive, project index, accordion, Work panel
 
 **Reel**:
 The horizontal strip of a Project's story images that scrolls by itself inside its open Project list row.

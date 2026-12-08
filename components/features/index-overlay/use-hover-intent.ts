@@ -22,12 +22,18 @@ export function useHoverIntent(
   // The row waited on or already acted on, so moving within it changes nothing
   const target = useRef<string | null>(null);
 
+  /** Drops any wait, and forgets the row acted on so hovering it acts again. */
   const cancel = useCallback(() => {
     window.clearTimeout(timer.current);
     target.current = null;
     setPending(null);
   }, []);
 
+  /**
+   * Starts waiting on a row, unless it's the one already waited on or acted on.
+   *
+   * @param key - The hovered row's key.
+   */
   const hover = useCallback(
     (key: string) => {
       if (target.current === key) return;

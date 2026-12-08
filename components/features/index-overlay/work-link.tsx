@@ -16,7 +16,8 @@ function movedByVisitor(event: PointerEvent) {
 /**
  * A Project list row linking to a Project's Work page: the year and title on
  * the left, the disciplines on the right, and the Reel below while the row is
- * open. The whole row, Reel included, is the one link.
+ * open. The whole row, Reel included, is the one link. Its hover colour
+ * eases over the Index layer's `--index-hover-ms`.
  *
  * @param props.slug - Slug of the Project's Work page, at `/work/{slug}`.
  * @param props.title - The Project's title.

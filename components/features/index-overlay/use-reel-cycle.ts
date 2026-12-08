@@ -82,6 +82,11 @@ export function useReelCycle(
  * @returns The row the pointer is waiting on, and the enter and leave handlers.
  */
 function useCycleInput(dispatch: (event: ReelCycleEvent) => void) {
+  /**
+   * Opens a row the pointer has stayed on for the dwell.
+   *
+   * @param key - The row's key.
+   */
   const enterByPointer = useCallback(
     (key: string) => dispatch({ type: "enter", key, by: "pointer" }),
     [dispatch],
@@ -91,6 +96,13 @@ function useCycleInput(dispatch: (event: ReelCycleEvent) => void) {
     indexMotionConfig.rows.hoverIntentMs,
   );
 
+  /**
+   * Handles the pointer or focus entering a row: focus opens it at once, the
+   * pointer starts the dwell.
+   *
+   * @param key - The row's key.
+   * @param by - Whether the pointer or focus entered.
+   */
   const enter = useCallback(
     (key: string, by: ReelCycleInput) => {
       if (by === "pointer") hover(key);
@@ -98,6 +110,12 @@ function useCycleInput(dispatch: (event: ReelCycleEvent) => void) {
     },
     [dispatch, hover],
   );
+  /**
+   * Handles the pointer or focus leaving the list, dropping any dwell when
+   * the pointer leaves.
+   *
+   * @param by - Whether the pointer or focus left.
+   */
   const leave = useCallback(
     (by: ReelCycleInput) => {
       if (by === "pointer") cancel();

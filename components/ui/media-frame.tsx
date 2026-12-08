@@ -79,31 +79,29 @@ function resolveFrame(
 }
 
 /**
- * Starts loading the image a MediaFrame with the same props would show, so
- * it's ready before the frame mounts. Safe to call during render.
+ * Starts loading the image a MediaFrame with the same props and a preset
+ * ratio would show, so it's ready before the frame mounts. Safe to call
+ * during render.
  *
  * @param props.image - The Sanity image.
  * @param props.ratio - Preset ratio, as passed to MediaFrame.
- * @param props.aspect - Parent width / height, used when there is no `ratio`.
  * @param props.sizes - The `sizes` hint, as passed to MediaFrame.
  */
 export function preloadMediaFrame({
   image,
   ratio,
-  aspect = 3 / 2,
   sizes: sizesOverride,
 }: {
   image: MediaImage;
-  ratio?: MediaRatio;
-  aspect?: number;
+  ratio: MediaRatio;
   sizes?: string;
 }) {
-  const { width, height, sizes } = resolveFrame(ratio, aspect, sizesOverride);
+  const { width, height, sizes } = RATIOS[ratio];
   const { props } = getImageProps({
     src: buildImageUrl(image, width, height),
     alt: "",
     fill: true,
-    sizes,
+    sizes: sizesOverride ?? sizes,
   });
 
   preload(props.src, {

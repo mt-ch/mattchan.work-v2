@@ -11,21 +11,12 @@ import {
 
 // Third-party libraries
 import { gsap } from "gsap";
-import { CustomEase } from "gsap/CustomEase";
 
 // Shared modules
 import { useMotionAllowed } from "@/lib/motion/use-motion-allowed";
 
 // Local modules
-import { indexMotionConfig } from "./motion-config";
-
-gsap.registerPlugin(CustomEase);
-
-/** The Index's ease, for GSAP. */
-const ROW_EASE = CustomEase.create(
-  "indexRow",
-  indexMotionConfig.ease.join(","),
-);
+import { INDEX_EASE, indexMotionConfig, toSeconds } from "./motion-config";
 
 /**
  * Builds one timeline moving every row at once: the closing rows shrink to
@@ -45,7 +36,7 @@ function buildRowTimeline(
 ) {
   const { durationMs, reelRisePx } = indexMotionConfig.rows;
   const timeline = gsap.timeline({
-    defaults: { duration: durationMs / 1000, ease: ROW_EASE },
+    defaults: { duration: toSeconds(durationMs), ease: INDEX_EASE },
     onComplete: onDone,
   });
 
@@ -85,7 +76,8 @@ function buildRowTimeline(
 export function useRowMotion(open: string | null) {
   const wrappers = useRef(new Map<string, HTMLElement>());
   const timeline = useRef<gsap.core.Timeline | null>(null);
-  const last = useRef(open);
+  // The open row the rows last moved for
+  const movedFor = useRef(open);
   const motionAllowed = useMotionAllowed();
 
   // Keep closing rows' Reels until the timeline finishes
@@ -99,8 +91,8 @@ export function useRowMotion(open: string | null) {
 
   // Layout effect so a newly mounted Reel starts collapsed before it paints
   useLayoutEffect(() => {
-    if (last.current === open) return;
-    last.current = open;
+    if (movedFor.current === open) return;
+    movedFor.current = open;
 
     timeline.current?.kill();
     timeline.current = null;
@@ -116,6 +108,12 @@ export function useRowMotion(open: string | null) {
   // Stop any motion on unmount
   useEffect(() => () => void timeline.current?.kill(), []);
 
+  /**
+   * Makes the callback ref that tracks one row's Reel wrapper.
+   *
+   * @param key - The row's key.
+   * @returns A callback ref for the row's Reel wrapper.
+   */
   const wrapperRef = useCallback(
     (key: string) => (el: HTMLElement | null) => {
       if (el) wrappers.current.set(key, el);
@@ -124,6 +122,12 @@ export function useRowMotion(open: string | null) {
     [],
   );
 
+  /**
+   * Whether a row's Reel should be rendered: it's open, or still shrinking.
+   *
+   * @param key - The row's key.
+   * @returns True while the row is open or closing.
+   */
   const rendered = (key: string) => key === open || closing.includes(key);
 
   return { wrapperRef, rendered };
