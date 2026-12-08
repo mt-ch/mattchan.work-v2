@@ -60,6 +60,7 @@ export function IndexLanding({
         view={view}
         motion={motion}
         refs={layerRefs}
+        loadedOpen={initialOpen}
         onOpen={openIndex}
         onClose={closeIndex}
       />

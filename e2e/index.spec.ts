@@ -113,3 +113,11 @@ test("the back button closes the Index", async ({ page }) => {
   await expect(index).toBeHidden();
   await expect(page).not.toHaveURL(/\?index/);
 });
+
+test("loading /?index puts focus on the card's toggle", async ({ page }) => {
+  await page.goto("/?index");
+
+  await expect(page.getByRole("dialog", { name: "Index" })).toBeVisible();
+  await expect(cardToggle(page)).toHaveText("Close");
+  await expect(cardToggle(page)).toBeFocused();
+});

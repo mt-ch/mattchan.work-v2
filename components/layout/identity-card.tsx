@@ -13,6 +13,8 @@ type AvailabilityStatus = { status: string; isAvailable: boolean };
 export type IdentityCardToggle = {
   expanded: boolean;
   onToggle: () => void;
+  /** Whether the toggle takes focus as the page loads, as when it loads expanded. */
+  focusOnLoad?: boolean;
 };
 
 /**
@@ -20,17 +22,19 @@ export type IdentityCardToggle = {
  * stretched over the whole card so any click on it expands; expanded, only
  * the button itself closes.
  *
- * @param props.toggle - Whether the card is expanded, and the click handler.
+ * @param props.toggle - Whether the card is expanded, the click handler, and whether it takes focus on load.
  * @returns The button.
  */
 function ToggleButton({ toggle }: { toggle: IdentityCardToggle }) {
-  const { expanded, onToggle } = toggle;
+  const { expanded, onToggle, focusOnLoad = false } = toggle;
 
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
+      // Loading expanded opens a modal Index, so focus starts inside it
+      autoFocus={focusOnLoad}
       className={`type-mono-caption pointer-events-auto text-surface underline ${
         expanded ? "" : "after:absolute after:inset-0 after:content-['']"
       }`}

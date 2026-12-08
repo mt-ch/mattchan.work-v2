@@ -103,6 +103,7 @@ type IndexLayerProps = {
   view: IndexView;
   motion: IndexMotion;
   refs: IndexLayerRefs;
+  loadedOpen: boolean;
   onOpen: () => void;
   onClose: () => void;
 };
@@ -120,6 +121,7 @@ type IndexLayerProps = {
  * @param props.view - The Index's display data.
  * @param props.motion - Where the Index is in its open and close motion; it's shown while it closes too.
  * @param props.refs - Refs to the card, its head and body, and the Project list's section, which the Index's motion moves.
+ * @param props.loadedOpen - Whether the page loaded with the Index open, so the toggle takes focus.
  * @param props.onOpen - Opens the Index.
  * @param props.onClose - Closes the Index (the toggle, Esc).
  * @returns The layer.
@@ -129,6 +131,7 @@ export function IndexLayer({
   view,
   motion,
   refs,
+  loadedOpen,
   onOpen,
   onClose,
 }: IndexLayerProps) {
@@ -140,7 +143,11 @@ export function IndexLayer({
     <div className={look.layer} style={MOTION_VARS} {...(shown && DIALOG)}>
       <IdentityCard
         {...aboutIdentity(about)}
-        toggle={{ expanded: heldOpen, onToggle: heldOpen ? onClose : onOpen }}
+        toggle={{
+          expanded: heldOpen,
+          onToggle: heldOpen ? onClose : onOpen,
+          focusOnLoad: loadedOpen,
+        }}
         cardRef={refs.card}
         headRef={refs.head}
         className={look.card}
