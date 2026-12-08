@@ -24,12 +24,12 @@ const GRID =
 /** How the layer and the card look while the Index is shown, and while closed. */
 const LOOKS = {
   /**
-   * A sheet that scrolls below `lg`, without scroll anchoring so rows
-   * changing height never jump it; the card fills the screen there and its
-   * column above.
+   * An opaque sheet that scrolls below `lg`, without scroll anchoring so
+   * rows changing height never jump it; the card fills the screen there and
+   * its column above.
    */
   shown: {
-    layer: `${GRID} gap-xs overflow-y-auto [overflow-anchor:none] lg:grid-rows-1 lg:overflow-hidden`,
+    layer: `${GRID} gap-xs overflow-y-auto bg-background [overflow-anchor:none] lg:grid-rows-1 lg:overflow-hidden lg:bg-transparent`,
     card: "min-h-full shrink-0 lg:col-span-4 lg:min-h-0 lg:overflow-y-auto",
   },
   /** Only the card takes the pointer, peeking open a few px on hover when motion is allowed. */

@@ -41,6 +41,23 @@ test("on mobile the sheet's scroll never anchors to rows changing height", async
   await expect(index).toHaveCSS("overflow-anchor", "none");
 });
 
+test("on mobile the open Index is an opaque sheet over the Landing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const index = await openIndex(page);
+
+  // Fully opaque, so the Landing never shows between the card and Work
+  const alpha = await index.evaluate((el) => {
+    const probe = document.createElement("canvas").getContext("2d");
+    if (!probe) return 0;
+    probe.fillStyle = getComputedStyle(el).backgroundColor;
+    probe.fillRect(0, 0, 1, 1);
+    return probe.getImageData(0, 0, 1, 1).data[3];
+  });
+  expect(alpha).toBe(255);
+});
+
 test("on mobile About shows in the card, above Work", async ({ page }) => {
   await page.goto("/");
   const index = await openIndex(page);
