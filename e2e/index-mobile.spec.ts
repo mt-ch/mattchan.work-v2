@@ -31,6 +31,16 @@ test("on mobile the card fills the screen, with Work below it", async ({
   expect(card.y + card.height).toBeLessThanOrEqual(work.y);
 });
 
+test("on mobile the sheet's scroll never anchors to rows changing height", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const index = await openIndex(page);
+
+  await expect(index).toHaveCSS("overflow-y", "auto");
+  await expect(index).toHaveCSS("overflow-anchor", "none");
+});
+
 test("on mobile About shows in the card, above Work", async ({ page }) => {
   await page.goto("/");
   const index = await openIndex(page);
