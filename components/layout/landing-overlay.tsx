@@ -20,7 +20,10 @@ export function LandingOverlay({ about }: { about: AboutQueryResult }) {
   if (links.length === 0) return null;
 
   return (
-    <ul className="type-mono-caption pointer-events-none relative z-10 mt-auto flex justify-end gap-sm text-foreground uppercase mix-blend-difference lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:self-end">
+    <ul
+      data-landing-caption
+      className="type-mono-caption pointer-events-none relative z-10 mt-auto flex justify-end gap-sm text-foreground uppercase mix-blend-difference lg:col-span-4 lg:col-start-9 lg:row-start-2 lg:self-end"
+    >
       {links.map((link) => (
         <li key={link.label}>
           <a

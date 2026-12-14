@@ -7,8 +7,8 @@ import type { ReactNode } from "react";
  *
  * @param props.name - The owner's name.
  * @param props.headline - One or two lines describing what they do.
- * @param props.as - The name's heading level: h1 on the Landing, h2 inside the Index.
- * @param props.children - The card's action, such as Expand or Minimize.
+ * @param props.as - The name's heading level.
+ * @param props.children - The card's action, such as its Expand and Close toggle.
  * @returns The header row.
  */
 export function IdentityHeader({

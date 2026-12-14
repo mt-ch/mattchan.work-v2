@@ -2,7 +2,13 @@
 import { describe, expect, it } from "vitest";
 
 // Local modules
-import { isIndexShown, nextIndexPhase, toIndexMotion } from "./index-phase";
+import {
+  isIndexShown,
+  nextIndexPhase,
+  toIndexMotion,
+  type IndexPhase,
+  type IndexPhaseEvent,
+} from "./index-phase";
 
 describe("nextIndexPhase", () => {
   it("animates open and settles open", () => {
@@ -81,6 +87,56 @@ describe("nextIndexPhase", () => {
     expect(nextIndexPhase("closing", { type: "settled", at: "open" })).toBe(
       "closing",
     );
+  });
+});
+
+describe("nextIndexPhase across interruptions", () => {
+  /**
+   * Runs a sequence of events from a phase.
+   *
+   * @param from - The phase to start in.
+   * @param events - What happens, in order.
+   * @returns The phase after the last event.
+   */
+  const run = (from: IndexPhase, events: IndexPhaseEvent[]) =>
+    events.reduce(nextIndexPhase, from);
+
+  it("settles closed when closed mid-opening, ignoring the opening's late settle", () => {
+    expect(
+      run("closed", [
+        { type: "open", animate: true },
+        { type: "close", animate: true },
+        { type: "settled", at: "open" },
+        { type: "settled", at: "closed" },
+      ]),
+    ).toBe("closed");
+  });
+
+  it("settles open when opened mid-closing, ignoring the closing's late settle", () => {
+    expect(
+      run("open", [
+        { type: "close", animate: true },
+        { type: "open", animate: true },
+        { type: "settled", at: "closed" },
+        { type: "settled", at: "open" },
+      ]),
+    ).toBe("open");
+  });
+
+  it("follows the last of several quick toggles", () => {
+    expect(
+      run("closed", [
+        { type: "open", animate: true },
+        { type: "close", animate: true },
+        { type: "open", animate: true },
+        { type: "settled", at: "closed" },
+      ]),
+    ).toBe("opening");
+  });
+
+  it("ignores a settle arriving after the Index is already at rest", () => {
+    expect(run("open", [{ type: "settled", at: "closed" }])).toBe("open");
+    expect(run("closed", [{ type: "settled", at: "open" }])).toBe("closed");
   });
 });
 

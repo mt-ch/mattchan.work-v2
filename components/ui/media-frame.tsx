@@ -1,6 +1,7 @@
 // React and Next.js
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 
 // Shared modules
 import { urlFor } from "@/lib/sanity/image";
@@ -75,6 +76,39 @@ function resolveFrame(
     className: preset?.className ?? "h-full",
     sizes: sizesOverride ?? preset?.sizes ?? "(min-width: 1024px) 66vw, 100vw",
   };
+}
+
+/**
+ * Starts loading the image a MediaFrame with the same props and a preset
+ * ratio would show, so it's ready before the frame mounts. Safe to call
+ * during render.
+ *
+ * @param props.image - The Sanity image.
+ * @param props.ratio - Preset ratio, as passed to MediaFrame.
+ * @param props.sizes - The `sizes` hint, as passed to MediaFrame.
+ */
+export function preloadMediaFrame({
+  image,
+  ratio,
+  sizes: sizesOverride,
+}: {
+  image: MediaImage;
+  ratio: MediaRatio;
+  sizes?: string;
+}) {
+  const { width, height, sizes } = RATIOS[ratio];
+  const { props } = getImageProps({
+    src: buildImageUrl(image, width, height),
+    alt: "",
+    fill: true,
+    sizes: sizesOverride ?? sizes,
+  });
+
+  preload(props.src, {
+    as: "image",
+    imageSrcSet: props.srcSet,
+    imageSizes: props.sizes,
+  });
 }
 
 /**

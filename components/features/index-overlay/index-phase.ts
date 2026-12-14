@@ -17,11 +17,12 @@ export type IndexPhaseEvent =
   | { type: "settled"; at: IndexRest };
 
 /**
- * The phase the Index moves to after an event. A request mid-animation
- * reverses it, or snaps to the end state when motion isn't allowed, so
+ * The phase the Index moves to after an event. A request mid-animation turns
+ * it the other way (the other direction's timeline takes over from where
+ * things are), or snaps to the end state when motion isn't allowed, so
  * toggling quickly always ends open or closed. A request without motion also
- * finishes an animation already heading the same way, as when the browser
- * closes the dialog itself.
+ * finishes an animation already heading the same way. A settle from the
+ * direction it has turned away from is stale and ignored.
  *
  * @param phase - The current phase.
  * @param event - What happened.

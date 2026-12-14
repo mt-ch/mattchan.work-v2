@@ -8,6 +8,4 @@ export const reelConfig = {
   scrollResumeDelayMs: 1000,
   /** Most copies of a short Reel's frames to lay end to end for the loop. */
   maxCopies: 8,
-  /** Ms a row takes to grow open or shrink closed. */
-  rowDurationMs: 450,
 };
