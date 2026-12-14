@@ -73,7 +73,7 @@ function ContactRow({
       )}
       <a
         href={`mailto:${email}`}
-        className="type-mono-caption pointer-events-auto relative z-10 self-start text-surface underline"
+        className="type-mono-caption pointer-events-cursor relative z-10 self-start text-surface underline"
       >
         {email}
       </a>

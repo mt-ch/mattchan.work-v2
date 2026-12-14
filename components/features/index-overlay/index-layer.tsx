@@ -34,7 +34,7 @@ const LOOKS = {
   },
   /** Only the card takes the pointer, peeking open a few px on hover when motion is allowed. */
   closed: {
-    layer: `${GRID} pointer-events-none`,
+    layer: `${GRID} pointer-events-auto`,
     card: "pointer-events-auto lg:col-span-4 lg:self-start motion-safe:transition-[padding-bottom] motion-safe:duration-(--index-peek-ms) motion-safe:ease-(--index-ease) motion-safe:hover:pb-(--index-peek)",
   },
 };

@@ -16,7 +16,7 @@ export const indexMotionConfig = {
     /** Ms a row takes to grow open or shrink closed. */
     durationMs: 600,
     /** Px an opening row's Reel rises as it fades in. */
-    reelRisePx: 8,
+    reelRisePx: 0,
     /** Ms the pointer must stay on a row before it opens. */
     hoverIntentMs: 100,
     /** Ms a row's hover and focus colour takes to change. */
@@ -39,7 +39,7 @@ export const indexMotionConfig = {
     /** Ms between one row starting to arrive and the next. */
     rowStaggerMs: 50,
     /** Px each row rises as it fades in. */
-    rowRisePx: 12,
+    rowRisePx: 0,
   },
   /** Closing the Index on desktop: quicker, and not the opening reversed. */
   exit: {
@@ -57,14 +57,14 @@ export const indexMotionConfig = {
   /** The Landing easing back behind the Index while it is shown. */
   landing: {
     /** Scale the Queue eases back to. */
-    queueScale: 0.97,
+    queueScale: 0.95,
     /** Opacity the Queue dims to. */
     queueOpacity: 0.5,
   },
   /** The collapsed Identity card peeking open on hover. */
   peek: {
     /** Px the card grows downward. */
-    px: 6,
+    px: 0,
     /** Ms the peek takes. */
     durationMs: 400,
   },
