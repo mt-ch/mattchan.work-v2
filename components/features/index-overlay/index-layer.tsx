@@ -19,7 +19,7 @@ import type { IndexLayerRefs } from "./use-index-motion";
 
 /** The layer's grid, matching the Landing's so the card never shifts. */
 const GRID =
-  "fixed inset-0 z-20 flex flex-col p-sm lg:grid lg:grid-cols-12 lg:gap-sm lg:p-xs";
+  "fixed inset-0 z-20 flex flex-col p-xs lg:grid lg:grid-cols-12 lg:gap-xs lg:p-xs";
 
 /** How the layer and the card look while the Index is shown, and while closed. */
 const LOOKS = {
